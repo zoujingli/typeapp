@@ -40,7 +40,7 @@ try {
             $contextScope->close();
         }
 
-        // 可信值复制给子任务；事务和连接只属于各自的执行者。
+        // 父作用域显式传递租户，事务和连接各自独立。
         $manager = new DatabaseManager(['default' => new SqliteDriver(':memory:')], 2, 0);
         Db::configure($manager);
         $parent = new ExecutionScope();
@@ -48,6 +48,10 @@ try {
             $parent->run(static function (ExecutionScope $current) use ($manager): void {
                 $outer = Db::connection('default', true);
                 Db::transaction(static function () use ($current, $outer, $manager): void {
+                    $tenant = $current->binding('tenant_id');
+                    expect($tenant === 'tenant-a', '父作用域缺少已绑定的租户');
+                    $unbound = $current->spawn(static fn (ExecutionScope $scope): ?string => $scope->binding('tenant_id'));
+                    expect($unbound->await() === null, '子任务默认继承了父作用域的租户');
                     $child = $current->spawn(static function (ExecutionScope $scope) use ($outer): array {
                         expect(ExecutionScope::current() === $scope, '任务没有绑定自身当前作用域');
                         $connection = Db::connection('default', true);
@@ -56,7 +60,7 @@ try {
                             expect($connection->transactionDepth() === 1, '子任务事务未独立建立');
                             return ['tenant' => $scope->binding('tenant_id'), 'value' => (int)$connection->query('SELECT 7 AS value')[0]['value']];
                         });
-                    });
+                    }, ['tenant_id' => $tenant]);
                     expect($child->await() === ['tenant' => 'tenant-a', 'value' => 7], '子任务可信上下文或独立事务返回值不符');
                     expect(
                         $outer->transactionDepth() === 1 && $manager->statistics()['active']['default']['leased'] === 1,
