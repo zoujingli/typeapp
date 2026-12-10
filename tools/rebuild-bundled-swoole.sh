@@ -9,10 +9,18 @@ task_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 task_work="$1"
 mkdir -p "$task_work/output" "$task_work/php.d"
 task_php="$PHP_HOME/bin/php"
+fetch_archive() {
+  local supplied="$1" destination="$2" url="$3"
+  if [[ -n "$supplied" ]]; then
+    cp "$supplied" "$destination"
+  else
+    curl --fail --location --silent --show-error --retry 3 "$url" --output "$destination"
+  fi
+}
 task_reference="$("$task_php" -n -r 'require $argv[1]; echo Type\Build\SwooleThreadSource::REFERENCE;' "$task_root/plugin/type-build/src/SwooleThreadSource.php")"
 task_archive="$task_work/swoole.tar.gz"
 task_source="$task_work/swoole-src-$task_reference"
-curl --fail --location --silent --show-error --retry 3 "https://codeload.github.com/swoole/swoole-src/tar.gz/$task_reference" --output "$task_archive"
+fetch_archive "${TYPE_STATIC_SWOOLE_ARCHIVE:-}" "$task_archive" "https://codeload.github.com/swoole/swoole-src/tar.gz/$task_reference"
 "$task_php" -n -r 'if (hash_file("sha256", $argv[1]) !== "0c5eb790ca61ef236e7f5fbd3249ce9f1a4ea8a30123cb530d2480485f31d1ec") { throw new RuntimeException("Swoole 源码归档摘要不符"); }' "$task_archive"
 tar -xzf "$task_archive" -C "$task_work"
 "$task_php" -n -r '
@@ -42,7 +50,7 @@ case "$(uname -s)" in
       echo 'OpenSSL 前缀须包含头文件、静态库和 LICENSE.txt。' >&2; exit 1;
     }
     task_pgsql="$task_work/postgresql"
-    curl --fail --location --silent --show-error --retry 3 https://ftp.postgresql.org/pub/source/v17.11/postgresql-17.11.tar.bz2 --output "$task_work/postgresql.tar.bz2"
+    fetch_archive "${TYPE_STATIC_PGSQL_ARCHIVE:-}" "$task_work/postgresql.tar.bz2" https://ftp.postgresql.org/pub/source/v17.11/postgresql-17.11.tar.bz2
     printf '%s  %s\n' dd27f2b3c59e73ed14aa3324901242bf69a032a6347805f274e6260322d42979 "$task_work/postgresql.tar.bz2" | shasum -a 256 --check
     tar -xf "$task_work/postgresql.tar.bz2" -C "$task_work"
     (
@@ -55,7 +63,7 @@ case "$(uname -s)" in
     ) >"$task_work/postgresql.log" 2>&1
     # 保持内置模块既有 SQLite 版本和功能，不随维护者本机的 Homebrew 版本降级。
     task_sqlite="$task_work/sqlite"
-    curl --fail --location --silent --show-error --retry 3 https://www.sqlite.org/2026/sqlite-autoconf-3530400.tar.gz --output "$task_work/sqlite.tar.gz"
+    fetch_archive "${TYPE_STATIC_SQLITE_ARCHIVE:-}" "$task_work/sqlite.tar.gz" https://www.sqlite.org/2026/sqlite-autoconf-3530400.tar.gz
     printf '%s  %s\n' 0e9483900e92cd5de8fd48d16bf9200145a61f7fd5be542a5ac81d8a9516eb9c "$task_work/sqlite.tar.gz" | shasum -a 256 --check
     tar -xf "$task_work/sqlite.tar.gz" -C "$task_work"
     (
@@ -85,6 +93,14 @@ case "$(uname -s)" in
       "$(brew --prefix brotli)/lib/libbrotlidec.a" "$(brew --prefix brotli)/lib/libbrotlicommon.a")
     for task_library in "${task_archives[@]}"; do
       [[ -f "$task_library" && "$task_library" != *,* ]] || exit 1
+      # 最终模块的 LC_BUILD_VERSION 只反映链接目标，还须核对静态输入。
+      task_targets="$(otool -l "$task_library" | awk '$1 == "minos" {print $2}' | sort -u)"
+      [[ -n "$task_targets" ]] || { echo "静态归档缺少系统版本：$task_library" >&2; exit 1; }
+      while IFS= read -r task_target; do
+        "$task_php" -n -r 'exit(version_compare($argv[1], $argv[2], ">") ? 1 : 0);' "$task_target" "$MACOSX_DEPLOYMENT_TARGET" || {
+          echo "$task_library 要求 macOS $task_target，超过模块目标 $MACOSX_DEPLOYMENT_TARGET。" >&2; exit 1;
+        }
+      done <<< "$task_targets"
       task_links="$task_links -Wl,-load_hidden,$task_library"
     done
     task_links="$task_links -lcurl -lz -lpthread"
@@ -131,10 +147,12 @@ while IFS= read -r task_relative; do
   mkdir -p "$task_work/output/LICENSES/swoole/$(dirname "$task_relative")"
   cp "$task_source/$task_relative" "$task_work/output/LICENSES/swoole/$task_relative"
 done < <("$task_php" -n -r '$data=json_decode(file_get_contents($argv[1]),true,32,JSON_THROW_ON_ERROR);foreach(array_keys($data["licenses"]) as $file){if(str_starts_with($file,"LICENSES/swoole/")){echo substr($file,16),"\n";}}' "$task_root/plugin/type-build/resources/swoole/manifest.json")
-# 禁止继承 SDK 中可能已加载的旧模块；原生 curl 未内置时显式加载其扩展依赖。
-task_verify_options=(-n)
-if [[ "$("$task_php" -n -r 'echo extension_loaded("curl") ? "1" : "0";')" != 1 ]]; then
-  task_verify_options+=(-d extension=curl)
-fi
+# 使用隔离的 INI，先加载此 SDK 以共享方式提供的两个扩展依赖。
+task_verify_options=(-n -d display_errors=stderr)
+for task_extension in curl sockets; do
+  if ! "$task_php" -n -r 'exit(extension_loaded($argv[1]) ? 0 : 1);' "$task_extension"; then
+    task_verify_options+=(-d "extension=$task_extension")
+  fi
+done
 "$task_php" "${task_verify_options[@]}" -d "extension=$task_work/output/swoole.so" "$task_root/tools/verify-swoole-module.php" "$task_work/output/swoole.so" > "$task_work/output/verification.json"
 printf '%s\n' "$task_work/output"

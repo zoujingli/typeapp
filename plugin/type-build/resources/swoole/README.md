@@ -81,6 +81,8 @@ bash tools/prepare-swoole-module.sh
 
 macOS 可通过 `TYPE_OPENSSL_PREFIX` 指定独立 OpenSSL 安装；该前缀须包含头文件、`libssl.a`、`libcrypto.a` 和原始 `LICENSE.txt`。校验使用隔离 PHP 配置并显式加载实际依赖，防止 SDK 中预先加载的旧模块代替本轮产物通过检查。
 
+已有锁定源码包时，可用 `TYPE_STATIC_SWOOLE_ARCHIVE`、`TYPE_STATIC_PGSQL_ARCHIVE`、`TYPE_STATIC_SQLITE_ARCHIVE` 指向本地文件。重建入口对下载和本地输入执行相同的 SHA-256 校验。macOS 在链接前检查每个静态归档声明的最低系统版本，验证模块时先加载 SDK 的 curl 和 sockets 扩展。
+
 验收包括准确机器类型和 SHA-256、真实 PHP 加载、原生线程 ABI、协程和 PDO hook，以及真实 embed 和应用 AOT 的对应回归。macOS 必须确认没有未解析的 PostgreSQL 私有符号，并实际验证 PDO 连接失败返回异常；仅加载扩展不能发现遗漏静态依赖导致的延迟绑定崩溃。本轮四平台模块重建均使用原生 runner，旧模块的模拟加载结果保留在历史证据中。
 
 **这些文件是共享扩展构建输入。** PHP SDK、PHPX 和其他依赖仍须准备；本目录不代表整个构建离线。生产 Release 另由静态 SDK 生成一个主程序，非系统运行库在构建期链接，启动不释放 `.so` 或 `.dll`；各版本的实际范围见[平台与验收](https://iots.top/#/guide/platforms)。

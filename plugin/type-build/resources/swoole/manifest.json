@@ -16,7 +16,7 @@
     "bits": 64
   },
   "patches": {
-    "SwooleThreadSource": "46b978b9e6c184880a2150304210856806c56d837ace269f24edc62fb4e80ce0",
+    "SwooleThreadSource": "c297114803f0ed544a8519778e1eaa799f001f53d7ee611af09e3e467f930194",
     "SwooleHttpSource": "72697fcfbdde71f3febef86f851f0d7c1a7fece90a22e932cffc53d46962ba3d",
     "SwooleWindowsSource": "a52d45fd67c374d6506eccb158268b609277686738113a850cd3bf7b45bd8b3c",
     "SwooleSocketSource": "651dc178c94748d2d654bf16cb999cc30a91e26d61352c97c1427e15c9e9ebd0"
@@ -24,60 +24,52 @@
   "adapted-sources": {
     "SwooleThreadSource": {
       "ext-src/swoole_thread.cc": {
-        "before": "1058e32eee366e4e0e1f463ba07f0bf3a3b63897b69f7b7a973dea056c3372ce",
-        "after": "079180533c5d65d58546841675d329854c5864cbc739230f1fda9cbc8d9c8192"
-      },
-      "ext-src/php_swoole_thread.h": {
-        "before": "002c8cd826170c254a8aa2c974982b94aee26dc7bd56f6278aff58b1835355fa",
-        "after": "f0c035c9f0f4b42c6231220c4e7ad04a3588af7cd7cb15396631e2ad10795a87"
-      },
-      "ext-src/stubs/php_swoole_thread.stub.php": {
-        "before": "ead2f3aa059ec4c10dd759e0e7e813f07f8c50a6d450dc54f0b123aff89cd360",
-        "after": "d5ad7fbc1cefde0e0927325bc18c0cdec6892d519dba5456350b366b73e9d051"
+        "before": "5252844f27317e95a91c5650c4dca66369a1654bd7d1dce17d8355320ca17c93",
+        "after": "ebf5e75a6953cd8d2179142c040d7ffa46f9d987d8901301ad7060726b2c0d1a"
       },
       "ext-src/swoole_coroutine.cc": {
-        "before": "dcca422327781073bfb4290df6d36085b3ccb46ff1b7ddff729d9ff79acbaeea",
-        "after": "02302ab3a3ae0cf5746420895caba22001a1b64d4093c6fbfc2e8da58849a8ca"
+        "before": "0ac0157a6c81e4b10bf204376e2023b3a32b6e30894737e7fdbcfe1a536bc675",
+        "after": "16d8a22beff5c10c6892644c2cb76f100e37312a2bcb9dd924aa33aab0b38f3b"
       },
       "ext-src/php_swoole.cc": {
-        "before": "c8cd99669b6e0d911d7611f90529fb51038d5f4d28062aa10d31ed0a7f29f9f3",
-        "after": "daadff072e0ecafe93f198605a19c956eb00fa7f745207bfb55c99d12b55999b"
+        "before": "c9ea2c2b351c06b49032b09b4f15533e51975b0990c24933acaf1fc4016a37ae",
+        "after": "badee1bde29ee6c7b7f4cd0513a655dd8aaebf185dc37fa0d2ec5423d90d25f3"
       },
       "ext-src/php_swoole_private.h": {
-        "before": "2ccbb18388ba9c6763c6419cfbd4cf7b7f41d76a44010a2957cb9f8634b84b3c",
-        "after": "a04667e82d71e4cb70dce353fe471ccdb0168c890292707fc86e4c55f41d65d4"
+        "before": "6d611c999f4255a707191f70f6936c922e2e35324bccea416511f15ef86fcb1b",
+        "after": "98b25b3a039974a87055b71a3f657c85c724feb4c2fa95f013bfb2578d274a23"
       }
     },
     "SwooleHttpSource": {
       "ext-src/swoole_http_server_coro.cc": {
-        "before": "048a9a11ae9d3e17b875a5d3a4706d228584128630c5ec83b7ddeadeb0765849",
-        "after": "f518a1ff473bd83b7466ef0835e3a41204765b0f81f04a1ba73cf1bb93d0fe96"
+        "before": "f81a3a759fee2a8f8c2d06f7f7502a81c93b2c81b0bd744f2ba1d9285f0776aa",
+        "after": "86cc7d94a7168a17d35cf4c81898de16503637f0533996b888e195923b3918f2"
       },
       "ext-src/stubs/php_swoole_http_server_coro.stub.php": {
-        "before": "c656a32f9758ac831d2213ed6fe64aac9dffc3e1211f90f853786cfa2edc992a",
-        "after": "6fefcbb4f1178dcaf3fd3d9238d47bb0196e01628bb7fb2683b3a022b0b6d85f"
+        "before": "fa3abfde067cc2a0e7f3d1d7b92045865d8b41ec20244c96a75d7c78835bbe3c",
+        "after": "533233847e8aa57376b233baa97ad802e4b88218d5b73e6064ac0c65a2e434a0"
       },
       "ext-src/swoole_http_request.cc": {
-        "before": "95d327443e6f80637a55b398548615ddcdc959d932a11866e39118f278705b2b",
-        "after": "0ac1e46fb33f50849f9475f4a62c73978e80dc56a693c2f42b1b1d91dc44b4a8"
+        "before": "bb6eacc156823223e38afd36bf029f699cb39f8762a71c474b26f3a4785cfd4f",
+        "after": "9fa1470173231c15ced8ce72dee551386daf42d87d6ccb510b3c97bfdb957acc"
       },
       "ext-src/php_swoole_http.h": {
-        "before": "86cb79c6c4b64431429ac9741305542da0b8aefa445bb4391440ba9bbb8c79e2",
-        "after": "b3708fef6b288cb887fd91ecb9bbf1bd1f37ddeaedd73804ae0e1841852a8fe4"
+        "before": "4f22533c36a94039357b866c7a85ad2bd68c858b119b332e651921793f4bd0b6",
+        "after": "f33d5c79eef88e9fb596ef2ebbd4905831145e383931895bcf40dee5ec0cb92b"
       }
     },
     "tls": {
       "src/network/socket.cc": {
-        "before": "df69b369fadd27c1436df75d3b0f5e2eb44cf6925f7e94fd4c55b95a79a11a7b",
-        "after": "f8e6e9b091e3b7b81796dca22207ff055250aac5cae9adb6c00a18f687b8a724"
+        "before": "7d7782fa84eea99e78911c8e08493879529d9850fd3a4dc2024e1e6104f60e20",
+        "after": "3c15676c19bf51b4c551ea2afdc87aaa29d745320538689cd89e56176b2c690a"
       }
     }
   },
   "modules": {
     "Darwin-arm64-8.5.12-zts": {
       "file": "macos-arm64/php-8.5.12-zts/swoole.so",
-      "sha256": "44d00b9ecbef918c37c51641142795b23a78f9c88051566027021f95107b6d27",
-      "bytes": 9993616,
+      "sha256": "044a78b390dd80cc6f950f347cd9d3a25180f55e54fbba1738a678d8a78b55e8",
+      "bytes": 10222960,
       "verification": {
         "status": "passed",
         "php": "8.5.12",
@@ -86,19 +78,24 @@
         "source": "16a1cec6f3f76f36af59e3d7c2bb0b2631a42a5c",
         "platform": "Darwin",
         "architecture": "arm64",
-        "native_entry_abi": null,
+        "thread_api": [
+          "isAlive",
+          "join",
+          "getResult",
+          "getExitStatus"
+        ],
         "coroutine_and_sqlite": true,
         "pgsql_connection_failure": true,
-        "sha256": "44d00b9ecbef918c37c51641142795b23a78f9c88051566027021f95107b6d27",
-        "bytes": 9993616
+        "sha256": "044a78b390dd80cc6f950f347cd9d3a25180f55e54fbba1738a678d8a78b55e8",
+        "bytes": 10222960
       },
       "build": {
-        "source-commit": "5729204b7cf8713b41e3eca77210c4cbd17b4e46",
-        "source-state": "clean-working-tree-rebuild",
+        "source-commit": "eaf2a7100a5576c2b9dc245a1a67a19ef61fe052",
+        "source-state": "working-tree-with-recorded-maintenance-digests",
         "maintenance-files-sha256": {
-          "tools/rebuild-bundled-swoole.sh": "2afb17314a33c26d800d3546c03b3239c6049abdd18d474c755365081112ab13",
-          "tools/verify-swoole-module.php": "37feb3c264f399cc94643fd74d5c1e25b429ca140e527a89549601d033f9e820",
-          "plugin/type-build/src/SwooleThreadSource.php": "46b978b9e6c184880a2150304210856806c56d837ace269f24edc62fb4e80ce0",
+          "tools/rebuild-bundled-swoole.sh": "7abc04bcabafd5737f57a131eb4898394e649952caa8f5af3258b673ebf414f8",
+          "tools/verify-swoole-module.php": "e1a81b128e5c4349d301e8a9b540071e92cfb3259a22091fdadce440fbb17435",
+          "plugin/type-build/src/SwooleThreadSource.php": "c297114803f0ed544a8519778e1eaa799f001f53d7ee611af09e3e467f930194",
           "plugin/type-build/src/SwooleHttpSource.php": "72697fcfbdde71f3febef86f851f0d7c1a7fece90a22e932cffc53d46962ba3d",
           "plugin/type-build/src/SwooleSocketSource.php": "651dc178c94748d2d654bf16cb999cc30a91e26d61352c97c1427e15c9e9ebd0"
         },
@@ -124,16 +121,16 @@
           "libc++"
         ],
         "static-archives-sha256": {
-          "libpq.a": "31c2bac31c4cb32309137789ea12d3ed5aeefaa8aea2b17f0370f4670b2e78c5",
-          "libpgcommon_shlib.a": "9e43beaea6b3a4e7378c218d0a3c444369511e47bb82600a379cb6c702e5e5c5",
-          "libpgport_shlib.a": "a0431161c58353151b934a1471aa5f3018adb8108883bbbcbdb8ed5348759ea9",
-          "libssl.a": "1b0be1d84f31ab412248ba1fa68cbc40ac5913e4f175ec377b442006dd3e4c7a",
-          "libcrypto.a": "6def6d5020c121f6c542142844a151d65f45550498a9a848f1709fe731d1f459",
-          "libsqlite3.a": "dcdefa6687281be63e125c8a40625abd36a2b5c9f25d703b1e3ee354a4daab29",
-          "libcares.a": "060748f43c807b2d4378cd1af7df4ba8cb4471442793e1b1fef58d86276ceb94",
-          "libbrotlienc.a": "c074b8f60953e46f8a4469b7499dd0ed16678cd55ee7e43f67d885545907fc05",
-          "libbrotlidec.a": "408eb480af71321d0b6f2c1316c7cc8b061a95f5d8e855c29783240b578cab2b",
-          "libbrotlicommon.a": "77dac019bd865ed1015a446f8d3250e119764f7f58088377e6dbd3c5b875256e"
+          "libpq.a": "9357366b65bdfd5a86a174e11bdafcbb2fbd8a1ab5ee4396874802ed849e3571",
+          "libpgcommon_shlib.a": "53d5cf2ed7368b90ee3e0771fd2ff097e01384a7aaa4ef332ea99fd5480b4367",
+          "libpgport_shlib.a": "7216a36f8324a4c674a395bf5d0f29f0f04029d770cda5eba48c03478ae0251e",
+          "libssl.a": "dce8da544a51cba815551cb2d3f1d27f8384d3e79283b202cf4a981bf8ae81fb",
+          "libcrypto.a": "5fd6991774672584e059549980954c4dd24191f796c0660d7c1ddb00dfb1d696",
+          "libsqlite3.a": "e89214a6de48dc78cf5f673a84d92d439a9226ecdc5e6ac51a8b56f2a72f4470",
+          "libcares.a": "7beada4c5b1c18d1742103fd4134ddb3ca4027f79f7341e18eb5f51bebf89af5",
+          "libbrotlienc.a": "793e893fc6683e2a62092cfd4857a1c459d3bb8dc55ebb72734fa98867f7f95c",
+          "libbrotlidec.a": "80cdb625c81714cb829acd67333359cc67e828288b74e94ec54355e4aaab9fc3",
+          "libbrotlicommon.a": "0b603dacf82aa4168420e2f1ac5198a121785d3b41437d5da45e0ca2f104bfd9"
         },
         "dependencies": {
           "postgresql": "17.11",
@@ -159,34 +156,39 @@
             "sha256": "0e9483900e92cd5de8fd48d16bf9200145a61f7fd5be542a5ac81d8a9516eb9c"
           }
         },
-        "official-library-header-sha256": "1cd388a69aa2a5be7d9d2d7572a8f360de4df6a946d493127058f1164637d004",
+        "official-library-header-sha256": "4d7d546721a48e5933155d5ef4bea77a4b286cebfd3832d023846e988d006988",
         "behavior-verification": {
           "tls": {
             "passed": true,
-            "sha256": "cacaec0bf398837d48788b9cc39f92410e2e2ab9c33ddfc4cd3392fd7a923f8d",
+            "sha256": "c31bb5871239fb524989837ba25fd5c6e3510f0d151296540fbedef277e9108f",
             "roles": [
-              "main",
               "first",
-              "restart"
+              "restart",
+              "main"
             ],
             "deadline-cases": 10
           },
           "http": {
             "passed": true,
-            "sha256": "fe18eb4e457b6c13e891216862e3b59507e6f2010a758d912f0815233151595a"
+            "sha256": "5b7bd7cbc6346b2a3c417fe46957935122b5571d8611aee8d794d3a02b5cb23a"
           },
           "dns": {
             "passed": true,
-            "sha256": "266d01a13bbe1f5da8020bc58fef0187f3cd47be21a1f23889a6b39a3c7a0f46"
+            "sha256": "c62f51cd7729ca20a6ccee5f16208d2cd45c4685bfc150655e436a9ca1855002"
           },
           "curl": {
             "passed": true,
-            "sha256": "419880e2cc7d1f32a454bf3f0ae735248429917e8a0fa55a10611f97c183f080",
+            "sha256": "52e8a83a351251b3c54c0c1e9bf3d5b060a32f1c00c31cde903f8e1791d08804",
             "responses-per-role": 36
           }
         },
-        "module-sha256": "44d00b9ecbef918c37c51641142795b23a78f9c88051566027021f95107b6d27",
-        "module-bytes": 9993616
+        "module-sha256": "044a78b390dd80cc6f950f347cd9d3a25180f55e54fbba1738a678d8a78b55e8",
+        "module-bytes": 10222960,
+        "macos-arm64-sequoia-bottles": {
+          "openssl@4": "6fcbad388ef13f6f9481e91676e2ec1b49f0a3dbd473e838297a3c8850283978",
+          "c-ares": "ae8ba33a615c1738b0169d2f3f16f0d6b604bde0cd4fb05445c45c7b754d0636",
+          "brotli": "7b92f3978056e44ac3f4bb6f5fc1ec31278a6b5972706236e8988e7c255cb3d4"
+        }
       }
     }
   },

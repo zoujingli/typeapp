@@ -80,11 +80,17 @@ CPP, <<<'CPP'
     }
 CPP);
         $thread = $this->replace($thread, <<<'CPP'
+    const int exit_status = EG(exit_status);
+    swoole_thread_clean(false);
+    ts_free_thread();
     thread_num.fetch_sub(1);
-    // Publish the result during the thread-local cleanup phase. is_alive()
-    // observes the Swoole lifecycle state, while join() remains authoritative.
+    // Publish the result only after RSHUTDOWN and TSRM cleanup, including
+    // detached workers. is_alive() acquires this completion barrier.
     thread->exit(exit_status);
 CPP, <<<'CPP'
+    const int exit_status = EG(exit_status);
+    swoole_thread_clean(false);
+    ts_free_thread();
     // The completion marker publishes the exit state during thread cleanup.
     typeapp_thread_completion->status = exit_status;
 CPP);

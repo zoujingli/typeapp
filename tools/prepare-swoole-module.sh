@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
-trap 'task_status=$?; echo "Swoole 适配构建在第 ${LINENO} 行失败（退出码 ${task_status}）。" >&2' ERR
+trap 'echo "Swoole 适配构建在第 ${LINENO} 行失败（退出码 $?）。" >&2' ERR
 
 # 默认复用仓库内模块；维护者显式选择源码构建时才下载固定上游。
 : "${PHP_HOME:?需要锁定的 PHP SDK}"
@@ -38,6 +38,7 @@ tar -xzf "$task_archive" -C "$RUNNER_TEMP"
 echo '已准备固定 Swoole 源码。' >&2
 
 task_patch="$(mktemp "${TMPDIR:-/tmp}/swoole-patch.XXXXXX.php")"
+trap 'rm -f "$task_patch"' EXIT
 cat >"$task_patch" <<'PHP'
 <?php
 declare(strict_types=1);
@@ -51,8 +52,7 @@ $report['http'] = (new Type\Build\SwooleHttpSource())->apply($directory);
 $report['tls'] = (new Type\Build\SwooleSocketSource())->applyTls($directory);
 fwrite(STDERR, json_encode($report, JSON_THROW_ON_ERROR) . PHP_EOL);
 PHP
-"$PHP_HOME/bin/php" -n "$task_patch" "$task_root" "$task_source"
-rm -f "$task_patch"
+"$PHP_HOME/bin/php" -n -d display_errors=stderr "$task_patch" "$task_root" "$task_source"
 
 read -r -a task_options <<< "$SWOOLE_CONFIGURE_OPTS"
 command -v phpize >&2

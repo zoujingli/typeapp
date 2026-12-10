@@ -9,7 +9,7 @@
 - Swoole：源码适配固定 `v6.3.1`，提交 `16a1cec6f3f76f36af59e3d7c2bb0b2631a42a5c`，归档 SHA-256 为 `0c5eb790ca61ef236e7f5fbd3249ce9f1a4ea8a30123cb530d2480485f31d1ec`
 - PHP：`8.5.12 ZTS`（目标平台 SDK 必须与实际 PHP、架构和线程模式一致）
 
-以上是当前开发候选的源码与工具链身份。仓库附带的历史 Swoole 共享模块仍使用 PHP 8.5.12 和旧适配清单，不能作为本候选的验证证据；选择门禁会拒绝不匹配的模块。新组合的完整 AOT、无源码运行与正式平台/profile 矩阵须重新验收，固定版本不表示兼容性已经通过。下文的历史缺口与适配撤除条件仍需按新上游逐项复核。
+macOS ARM64 的 Swoole 共享模块已按这组版本重建。选择器核对适配器、模块内容和 PHP ABI，本地已验证协程 SQLite、PostgreSQL 连接拒绝、TLS、HTTP、DNS、curl 和线程重启。应用 AOT、无源码运行与发布矩阵的结果见[平台与验收](../guide/platforms.md)。历史 PHP 8.5.10 模块单独保留。
 
 PHP、TypePHP、PHPX 与 Swoole 的准确依赖以根 `composer.lock` 和 `toolchain.lock.json` 为准；模板也必须携带相同的工具链身份。Swoole 源码适配提交由 `SwooleThreadSource::REFERENCE` 固定，逐平台模块身份记录在[内置清单](../../plugin/type-build/resources/swoole/manifest.json)，重建状态见[构建输入](../../plugin/type-build/resources/swoole/README.md)。源码升级必须同步重放适配、重建模块和完成完整验收，不能只替换版本文本或复用旧二进制。
 

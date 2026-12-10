@@ -20,6 +20,9 @@ final class BundledSwooleTest extends TestCase
     {
         $directory = dirname(__DIR__, 2) . '/plugin/type-build/resources/swoole';
         $manifest = json_decode(file_get_contents($directory . '/manifest.json'), true, 32, JSON_THROW_ON_ERROR);
+        foreach ($manifest['patches'] as $adapter => $digest) {
+            self::assertSame($digest, hash_file('sha256', dirname($directory, 2) . '/src/' . $adapter . '.php'), $adapter);
+        }
         $machines = ['Darwin-arm64-8.5.12-zts' => 0x100000C, 'Darwin-arm64-8.5.10-zts' => 0x100000C, 'Linux-arm64-8.5.10-zts' => 183,
             'Linux-x64-8.5.10-zts' => 62, 'Windows-x64-8.5.10-zts' => 0x8664];
         self::assertSame(['Darwin-arm64-8.5.12-zts'], array_keys($manifest['modules']));
