@@ -170,12 +170,15 @@ jobs:
         if: needs.resolve.outputs.sealed == 'true'
         run: |
           set -euo pipefail
-          mkdir -p build/release/assets
-          mapfile -t materials < <(find build/release/rebuild-materials -type f -name 'typeapp-rebuild-*.zip' -print)
-          test "${#materials[@]}" -eq 12
-          for material in "${materials[@]}"; do
-            cp -- "$material" build/release/assets/
-          done
+          assets=build/release/assets
+          materials=build/release/rebuild-materials
+          # restore 已核对封存的矩阵键，逐项恢复对应 ZIP，后续 candidate 复核字节和摘要。
+          jq -er '.programs | keys[]' "$assets/release-manifest.json" |
+            while IFS= read -r key; do
+              name="typeapp-rebuild-${TYPE_RELEASE_VERSION#v}-$key.zip"
+              test -f "$materials/$name" && test ! -L "$materials/$name" || { echo "重建材料缺失或无效：$name" >&2; exit 1; }
+              mv -- "$materials/$name" "$assets/"
+            done
       - name: 保存候选草稿、附件及公开摘要
         run: php tools/release.php candidate "$TYPE_RELEASE_VERSION"
 
