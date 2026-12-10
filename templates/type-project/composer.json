@@ -52,6 +52,7 @@
             "paths": [
                 "app",
                 "config",
+                "database/migrations/001_users.php",
                 "scaffold",
                 "tests/smoke.php",
                 ".env.example",

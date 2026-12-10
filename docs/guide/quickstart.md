@@ -46,7 +46,7 @@ php dev.php check
 
 RC 是候选版本，尚非稳定版。Composer 自动解析其余传递依赖，无需配置各个 Git 仓库；创建后提交应用的 `composer.lock`。改用 MySQL 或 PostgreSQL 时，同时更换 `configure.php` 的驱动和对应组件，详见[版本安装说明](releases.md#composer-按版本安装)。`dev-main` 跟进子仓开发分支，不一定包含当前版本的接口和构建命令。
 
-如果已安装本版本 type-build，并已下载对应 tag 的 type-project 模板，也可创建不存在的新目录：
+如果已安装本版本 type-build，并已下载对应 tag 的 type-project 模板，也可创建不存在的新目录。新应用会带上 `database/migrations/001_users.php`，构建时将用户表的迁移编入程序。
 
 ```bash
 php vendor/bin/type create /本地模板目录 /新项目目录 sqlite

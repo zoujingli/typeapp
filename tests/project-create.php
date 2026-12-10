@@ -38,6 +38,9 @@ try {
         foreach (['sqlite', 'mysql', 'pgsql'] as $driver) {
             $result = $creator->create($template, $base . '/application ' . $stability . '-' . $driver, $driver);
             $directory = $result['directory'];
+            $migration = 'database/migrations/001_users.php';
+            expect(is_file($directory . '/' . $migration)
+                && hash_file('sha256', $directory . '/' . $migration) === hash_file('sha256', $template . '/' . $migration), '创建项目缺少原始用户迁移');
             $composer = json_decode(file_get_contents($directory . '/composer.json'), true, 512, JSON_THROW_ON_ERROR);
             foreach (['sqlite', 'mysql', 'pgsql'] as $candidate) {
                 expect(isset($composer['require']['zoujingli/type-orm-' . $candidate]) === ($candidate === $driver), '创建结果包含未选择驱动');
