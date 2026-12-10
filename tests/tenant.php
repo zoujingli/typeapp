@@ -410,6 +410,8 @@ try {
     $request('POST', $prefix . '/system/auth/login', ['login' => 'operator', 'password' => $ordinaryPassword], '', 401);
     echo $driver . "：Tenant 空库安装、独立同名账号、入口、RBAC、独立品牌、模拟交接、MQTT 模拟观测、恢复核对及真实 HTTP 隔离通过。\n";
 } finally {
+    // PostgreSQL 正常停库会等待客户端退出，先释放本轮结构检查和快照使用的连接。
+    unset($foreignKeys, $statement, $schema);
     $server?->stop();
     try {
         $sync?->close();
