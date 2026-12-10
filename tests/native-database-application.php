@@ -56,7 +56,8 @@ try {
                 $secrets = $driver === 'sqlite' ? [] : [$environment['TYPE_' . strtoupper($driver) . '_PASSWORD']];
                 $label = $mode . '-application';
                 if ($mode === 'native') {
-                    $environment['TYPE_NATIVE_PHP_INI'] = $built['runtime-profile']['ini'];
+                    $environment['PHPRC'] = $startupEnvironment['PHPRC'];
+                    $environment['PHP_INI_SCAN_DIR'] = $startupEnvironment['PHP_INI_SCAN_DIR'];
                 }
                 $tenant = [PHP_BINARY, $root . '/tests/tenant.php', $driver];
                 if ($driver !== 'sqlite') {
