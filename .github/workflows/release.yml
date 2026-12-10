@@ -76,7 +76,8 @@ jobs:
       - uses: ./.github/actions/prepare-frontend
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: release-frontend-${{ github.run_attempt }}
+          # 前端任务在重跑失败矩阵时可能被 GitHub 复用，名称必须在整个 run 内稳定。
+          name: release-frontend-${{ github.run_id }}
           path: |
             web/dist/**
             build/frontend/manifest.json
@@ -93,7 +94,7 @@ jobs:
         profile: [sqlite, mysql, pgsql]
     with:
       source_sha: ${{ needs.resolve.outputs.source }}
-      frontend_artifact: release-frontend-${{ github.run_attempt }}
+      frontend_artifact: release-frontend-${{ github.run_id }}
       version: ${{ needs.resolve.outputs.version }}
       profile: ${{ matrix.profile }}
 
@@ -107,7 +108,7 @@ jobs:
         profile: [sqlite, mysql, pgsql]
     with:
       source_sha: ${{ needs.resolve.outputs.source }}
-      frontend_artifact: release-frontend-${{ github.run_attempt }}
+      frontend_artifact: release-frontend-${{ github.run_id }}
       version: ${{ needs.resolve.outputs.version }}
       scope: single-program
       profile: ${{ matrix.profile }}
