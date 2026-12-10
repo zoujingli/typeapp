@@ -146,7 +146,7 @@ if ($operation === 'prepare') {
     $database = new NativeDatabase($work . '/service-database', $profile, $tools);
     try {
         $environment = array_replace(getenv(), $database->environment(), ['TYPE_SERVICE_DRIVER' => $profile, 'TYPE_SERVICE_ARTIFACT' => $candidate]);
-        $command = PHP_OS_FAMILY === 'Darwin' ? [PHP_BINARY, $root . '/tests/archive/legacy/native-service.php', $candidate]
+        $command = PHP_OS_FAMILY === 'Darwin' ? [PHP_BINARY, $root . '/tests/native-service.php', $candidate]
             : ['bash', $root . '/.github/scripts/run-linux-service.sh'];
         $result = (new Process($command, $root, $environment))->wait(600);
         file_put_contents($work . '/service.log', $result->stdout . $result->stderr);
