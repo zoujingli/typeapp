@@ -17,7 +17,7 @@ $root = dirname(__DIR__);
 $scenario = 'tenant';
 if (str_starts_with(end($argv), '--scenario=')) {
     $scenario = substr(array_pop($argv), strlen('--scenario='));
-    expect(in_array($scenario, ['mqtt', 'scheduler', 'demo', 'demo-store', 'legacy'], true), '未知 Tenant 验收场景');
+    expect(in_array($scenario, ['mqtt', 'scheduler', 'demo', 'demo-store', 'communication', 'reassignment', 'legacy'], true), '未知 Tenant 验收场景');
 }
 $driver = $argv[1] ?? 'sqlite';
 $toolsRoot = '';
@@ -31,7 +31,8 @@ if ($driver === 'sqlite') {
     $program = $argv[3] ?? '';
 }
 expect(in_array($driver, ['sqlite', 'mysql', 'pgsql'], true), 'Tenant 验证只接受三种正式数据库驱动');
-expect($scenario !== 'demo-store' || $driver === 'pgsql', 'Demo 存储验收需要 PostgreSQL');
+$centerMqtt = in_array($scenario, ['communication', 'reassignment'], true);
+expect(!($centerMqtt || $scenario === 'demo-store') || $driver === 'pgsql', '协议存储验收需要 PostgreSQL');
 if ($program !== '') {
     $program = preg_match('#^(?:/|[A-Za-z]:[\\\/])#', $program) === 1 ? $program : $root . '/' . $program;
     expect(is_file($program) && is_executable($program), '原生 Tenant 验证需要可执行应用程序：' . $program);
@@ -50,6 +51,7 @@ $environment += ['APP_BASE_PATH' => $work, 'DB_DRIVER' => $driver, 'DB_SQLITE_FI
 $command = $program === '' ? [PHP_BINARY, $root . '/bin/typeapp'] : [$program];
 $server = null;
 $database = null;
+$sync = null;
 try {
     if ($driver !== 'sqlite') {
         $database = new NativeDatabase($work . '/database', $driver, NativeDatabase::tools($driver, $toolsRoot));
@@ -67,15 +69,14 @@ try {
             'driver' => $driver, 'legacy-installation' => 'rejected-intact'], JSON_THROW_ON_ERROR) . "\n";
         return;
     }
-    if ($scenario === 'demo-store') {
+    if ($centerMqtt || $scenario === 'demo-store') {
         require __DIR__ . '/postgres-sync.php';
-        require __DIR__ . '/fixtures/tenant-demo-store.php';
         $sync = new PostgresSync($database, $work . '/standby', NativeDatabase::tools($driver, $toolsRoot));
-        try {
-            verifyTenantDemoStore($command, $work, $environment, $sync);
-        } finally {
-            $sync->close();
-        }
+        $environment['IOT_MQTT_COMMAND'] = json_encode($command, JSON_THROW_ON_ERROR);
+    }
+    if ($scenario === 'demo-store') {
+        require __DIR__ . '/fixtures/tenant-demo-store.php';
+        verifyTenantDemoStore($command, $work, $environment, $sync);
         echo "pgsql：同步主备上的 Demo 存储只读、过期会话保留与精确清理通过。\n";
         return;
     }
@@ -230,6 +231,12 @@ try {
     $config = $request('GET', $prefix . '/public/context')['data'];
     expect($config['bound'] && $config['tenant']['id'] === $first['tenant']['id'] && $config['site']['name'] === '客户甲', '客户配置未独立');
     $userToken = $request('POST', $prefix . '/system/auth/login', ['login' => 'root-user', 'password' => $first['credential']['password']])['data']['accessToken'];
+    if ($centerMqtt) {
+        require __DIR__ . '/fixtures/center-mqtt.php';
+        verifyCenterMqtt($command, $environment, $work, $request, $token, $first, $second, $userToken, $scenario);
+        echo 'pgsql：同步后端和 TLS 节点通过 ' . $scenario . " 验收。\n";
+        return;
+    }
     if ($scenario === 'demo') {
         require __DIR__ . '/fixtures/tenant-demo.php';
         expect($server->stop(5)->successful(), '进入演示环境前 HTTP 服务未正常停止');
@@ -404,6 +411,10 @@ try {
     echo $driver . "：Tenant 空库安装、独立同名账号、入口、RBAC、独立品牌、模拟交接、MQTT 模拟观测、恢复核对及真实 HTTP 隔离通过。\n";
 } finally {
     $server?->stop();
-    $database?->close();
-    removeTestDirectory($work);
+    try {
+        $sync?->close();
+    } finally {
+        $database?->close();
+        removeTestDirectory($work);
+    }
 }

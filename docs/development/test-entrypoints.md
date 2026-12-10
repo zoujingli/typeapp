@@ -24,6 +24,10 @@
 
 PostgreSQL 专用的 `--scenario=demo-store` 启动本机隔离主库和同步备库，通过 `center:mqtt-store` 管道验证 Demo 的查询、写入拒绝及按操作身份清理连接。测试对照两库全部协议表，确认过期会话也被保留。传入候选程序路径时，worker 直接运行该程序。
 
+`--scenario=communication` 使用独立 PostgreSQL 同步主备和一个 Center TLS 节点。设备与应用通过管理 API 取得凭据，验证持久会话重连、精确 Topic、双向消息、retained 投递和应用撤权。
+
+`--scenario=reassignment` 使用共享 PostgreSQL 同步后端的两个 Center TLS 节点，设备和应用分别接入一个节点。Platform 发起跨客户转配后，测试核对旧设备断开、两个节点均拒绝旧凭据、原上下行 retained 被清理、目标客户一次性领取凭据，以及新会话对原 Topic 的授权拒绝。
+
 使用 `--scenario=legacy` 检查旧安装边界。先设置 `TYPEAPP_BUILD_PROFILE` 并运行 `php tools/release/prepare-upgrade-baseline.php` 核对公开旧版附件，再向 `tests/tenant.php` 传入同一 profile 的候选程序。测试让旧版建立独立数据库，使用空的前端目录分别执行候选的安装、升级预览、实际升级和迁移命令。每次拒绝后都比对表清单与全部行数据，包含迁移记录。候选封存时核对旧版身份、实际拒绝结果和被测程序摘要。
 
 ## 框架和前端门禁

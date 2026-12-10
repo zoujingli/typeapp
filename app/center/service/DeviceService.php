@@ -556,11 +556,11 @@ final class DeviceService
             if ($pending === []) {
                 return ['allowed' => true, 'invalidation' => null];
             }
-            $oldCredentialModel = ExecutionScope::current()->run(static function () use ($connection, $pending): ?DeviceCredential {
-                return DeviceCredential::query()->master()->onConnection($connection)->where('tenant_id', '=', $pending[0]['tenant_id'])
+            $oldCredential = ExecutionScope::current()->run(static function () use ($connection, $pending): ?array {
+                $credential = DeviceCredential::query()->master()->onConnection($connection)->where('tenant_id', '=', $pending[0]['tenant_id'])
                     ->where('device_id', '=', $pending[0]['device_id'])->where('id', '=', substr($pending[0]['principal'], 33))->first();
+                return $credential === null ? null : self::credentialRow($credential);
             }, ['tenant_id' => $pending[0]['tenant_id']]);
-            $oldCredential = $oldCredentialModel === null ? null : self::credentialRow($oldCredentialModel);
             if ($oldCredential === null || $pending[0]['principal'] !== $oldCredential['device_id'] . ':' . $oldCredential['id']) {
                 throw new \RuntimeException('device_invalidation_identity_missing');
             }
@@ -692,12 +692,12 @@ final class DeviceService
             }
             return ['allowed' => true];
         }
-        $credentialModel = $device !== null && preg_match('/^[a-f0-9]{32}:[a-f0-9]{32}$/D', $username) === 1 && substr($username, 0, 32) === $clientId
-            ? ExecutionScope::current()->run(static function () use ($connection, $device, $clientId, $username): ?DeviceCredential {
-                return DeviceCredential::query()->master()->onConnection($connection)->where('tenant_id', '=', $device['tenant_id'])
+        $credential = $device !== null && preg_match('/^[a-f0-9]{32}:[a-f0-9]{32}$/D', $username) === 1 && substr($username, 0, 32) === $clientId
+            ? ExecutionScope::current()->run(static function () use ($connection, $device, $clientId, $username): ?array {
+                $credentialModel = DeviceCredential::query()->master()->onConnection($connection)->where('tenant_id', '=', $device['tenant_id'])
                     ->where('device_id', '=', $clientId)->where('id', '=', substr($username, 33))->first();
+                return $credentialModel === null ? null : self::credentialRow($credentialModel);
             }, ['tenant_id' => $device['tenant_id']]) : null;
-        $credential = $credentialModel === null ? null : self::credentialRow($credentialModel);
         /**
          * 后续授权可沿用握手留下的 mTLS 身份；口令身份仍要求当前活动凭据。
          */

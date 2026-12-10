@@ -115,6 +115,8 @@ if ($operation === 'prepare') {
                     $checks['mqtt'] = [...$tenant, '--scenario=mqtt'];
                     if ($driver === 'pgsql') {
                         $checks['iot-demo-store'] = [...$tenant, '--scenario=demo-store'];
+                        $checks['iot-communication'] = [...$tenant, '--scenario=communication'];
+                        $checks['iot-reassignment'] = [...$tenant, '--scenario=reassignment'];
                     }
                 }
                 if (in_array('scheduler', $features, true)) {

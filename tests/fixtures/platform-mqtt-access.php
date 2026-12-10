@@ -8,8 +8,8 @@ use Type\Testing\Process;
 
 require_once __DIR__ . '/mqtt-wire.php';
 
-/** 使用当前安装的平台账号管理节点，通过受信 TLS 连接观察消息投递与凭据轮换。 */
-function verifyPlatformMqttAccess(array $command, array $environment, string $work, Closure $request, string $token): void
+/** 为本轮回环节点签发 TLS 证书，并选择可用端口。 */
+function tenantMqttEndpoint(string $work): array
 {
     $config = $work . '/tls.cnf';
     $certificate = $work . '/server.pem';
@@ -21,10 +21,22 @@ function verifyPlatformMqttAccess(array $command, array $environment, string $wo
     $signed = openssl_csr_sign($csr, null, $key, 1, $options);
     expect($signed !== false && openssl_x509_export_to_file($signed, $certificate)
         && openssl_pkey_export_to_file($key, $keyFile) && chmod($keyFile, 0600), '无法准备 TLS 证书');
+    return [tenantMqttPort(), $certificate, $keyFile];
+}
+
+function tenantMqttPort(): int
+{
     $socket = stream_socket_server('tcp://127.0.0.1:0', $errno, $error);
     expect(is_resource($socket), '无法分配 MQTT 测试端口');
     $port = (int)substr(strrchr(stream_socket_get_name($socket, false), ':'), 1);
     fclose($socket);
+    return $port;
+}
+
+/** 使用当前安装的平台账号管理节点，通过受信 TLS 连接观察消息投递与凭据轮换。 */
+function verifyPlatformMqttAccess(array $command, array $environment, string $work, Closure $request, string $token): void
+{
+    [$port, $certificate, $keyFile] = tenantMqttEndpoint($work);
     $password = bin2hex(random_bytes(24));
     $rotated = bin2hex(random_bytes(24));
     $environment = array_replace($environment, [
