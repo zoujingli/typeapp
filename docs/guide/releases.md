@@ -151,6 +151,14 @@ php tools/release.php prepare "$release_tag"
 git diff -- templates/type-project/composer.json
 ```
 
+在本机封存候选后，用当前提交的附件回执提前比较体积：
+
+```bash
+php tools/release.php check-size "$release_tag" build/release-candidate/attachments/macos-arm64-sqlite.json
+```
+
+可以一次传入多个 profile 的回执。命令核对程序、重建包与回执，并读取最近一份协议 3 的公开发布清单。某项较同平台和数据库的基线增长超过 5% 时，在 `.github/release-size-policy.json` 按版本和 profile 记录实际变化，再检查同批候选。正式封存仍校验全部九项。
+
 完成相关检查后，将模板版本变更纳入正常签署提交，再在已检查的提交上创建和推送 tag：
 
 ```bash

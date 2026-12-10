@@ -11,6 +11,15 @@ final class SizeGate
     public static function verify(array $programs, ?array $baseline, array $policy, string $version): array
     {
         Candidate::assertMatrix($programs);
+        return self::compare($programs, $baseline, $policy, $version);
+    }
+
+    /** @return array<string,mixed> 打标签前可用已封存的本机 profile 预检，发布仍须验证完整矩阵。 */
+    public static function compare(array $programs, ?array $baseline, array $policy, string $version): array
+    {
+        if ($programs === [] || array_diff(array_keys($programs), Candidate::matrix()) !== []) {
+            throw new \RuntimeException('体积预检需要已登记的平台与 profile');
+        }
         if (($policy['protocol'] ?? null) !== 1 || !is_array($policy['explanations'] ?? null)) {
             throw new \RuntimeException('体积增长说明配置无效');
         }

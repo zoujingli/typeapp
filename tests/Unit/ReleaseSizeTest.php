@@ -47,4 +47,14 @@ final class ReleaseSizeTest extends TestCase
         $this->expectException(\RuntimeException::class);
         SizeGate::verify($programs, $baseline, $policy, 'v1.0.0-rc.12');
     }
+
+    public function testLocalComparisonDoesNotReplaceTheReleaseMatrix(): void
+    {
+        $programs = ['macos-arm64-sqlite' => ['bytes' => 106]];
+        $policy = ['protocol' => 1, 'explanations' => []];
+        $receipt = SizeGate::compare($programs, null, $policy, 'v1.0.0-rc.23');
+        self::assertSame(['macos-arm64-sqlite'], array_keys($receipt['comparisons']));
+        $this->expectException(\RuntimeException::class);
+        SizeGate::verify($programs, null, $policy, 'v1.0.0-rc.23');
+    }
 }

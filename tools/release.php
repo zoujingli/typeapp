@@ -46,6 +46,28 @@ try {
         exit(0);
     }
     $api = new GitHub($root);
+    if ($operation === 'check-size') {
+        if (count($argv) < 4) {
+            throw new InvalidArgumentException('用法：php tools/release.php check-size <版本> <候选回执> [候选回执…]');
+        }
+        $source = Process::output(['git', 'rev-parse', 'HEAD'], $root);
+        $programs = [];
+        foreach (array_slice($argv, 3) as $receipt) {
+            $record = json_decode((string)file_get_contents($receipt), true, 64, JSON_THROW_ON_ERROR);
+            $platform = $record['platform'] ?? '';
+            $profile = $record['profile'] ?? '';
+            $key = $platform . '-' . $profile;
+            if (isset($programs[$key]) || !in_array($key, Candidate::matrix(), true)) {
+                throw new RuntimeException('体积预检收到重复或未知的平台与 profile：' . $key);
+            }
+            Candidate::verify($record, dirname($receipt), $source, $version, $platform, $profile);
+            $programs[$key] = $record;
+        }
+        $baseline = $api->sizeBaseline($version);
+        $policy = json_decode((string)file_get_contents($root . '/.github/release-size-policy.json'), true, 64, JSON_THROW_ON_ERROR);
+        echo json_encode(SizeGate::compare($programs, $baseline['manifest'] ?? null, $policy, $version), JSON_THROW_ON_ERROR | JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE) . "\n";
+        exit(0);
+    }
     $plan = Plan::create($root, $version);
     $source = $plan['source'];
     if (Process::output(['git', 'rev-parse', 'HEAD'], $root) !== $source) {
