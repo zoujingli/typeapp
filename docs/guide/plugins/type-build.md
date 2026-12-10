@@ -85,7 +85,7 @@ flowchart TB
 ```bash
 composer config minimum-stability RC
 composer config prefer-stable true
-composer require --dev zoujingli/type-build:1.0.0-rc.21
+composer require --dev zoujingli/type-build:1.0.0-rc.22
 ```
 
 这组命令对应 RC20；请先在[版本说明](../releases.md)确认公开状态，再安装同批组件并提交 `composer.lock`。当前接口以本页和所用 tag 的包 README 为准；RC14 应用继续使用原版本文档，不能混用新接口。
@@ -162,7 +162,7 @@ php vendor/bin/type --inspect build/type-example
 
 公共 `type-build` 开发分支已包含上述资源，并完成独立安装与字节核对。应用提交 `composer.lock` 固定实际版本；旧锁文件指向不含清单的分发版本时，须先受控更新再使用默认内置模块。
 
-本轮源码升级及逐平台模块状态见[构建输入](https://github.com/zoujingli/typeapp/blob/main/plugin/type-build/resources/swoole/README.md)；上述历史公开消费不代表 RC21 候选模块已完成所有目标平台重建或公开分发。
+本轮源码升级及逐平台模块状态见[构建输入](https://github.com/zoujingli/typeapp/blob/main/plugin/type-build/resources/swoole/README.md)；上述历史公开消费不代表 RC22 候选模块已完成所有目标平台重建或公开分发。
 
 预编译模块固定使用 **PHP 8.5.12、ZTS、非 debug、64 位 ABI**。当前主仓源码工具链为 TypePHP `v0.10.1`、PHPX 2.9.8，准确版本以应用的工具链锁和 Composer 锁文件为准。源码升级进度与已公开 Release 分开记录，见[当前平台状态](../platforms.md#当前平台状态)。
 

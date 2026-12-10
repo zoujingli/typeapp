@@ -2,7 +2,7 @@
 
 物联中心是 TypeApp 的成品案例，采用单程序、多运行角色。Platform 管理平台与客户，System 管理当前 Tenant 的人员和系统设置，Center 管理该客户的设备及接入应用；通信层负责鉴权和原始消息路由，客户业务系统解释载荷。
 
-RC21 已在 macOS ARM64 完成 SQLite 全量 AOT 和两次无源码部署。该程序验证了 Tenant 安装、RBAC、模拟交接、MQTT 模拟观察和真实 HTTP 隔离。真实 TLS MQTT、其他数据库及逐页 CRUD 的本版结果按[平台与验收](platforms.md)和[发布回执](releases.md)核对。
+开发阶段已在 macOS ARM64 完成 SQLite 全量 AOT 和两次无源码部署。该程序验证了 Tenant 安装、RBAC、模拟交接、MQTT 模拟观察和真实 HTTP 隔离。真实 TLS MQTT、其他数据库及逐页 CRUD 的本版结果按[平台与验收](platforms.md)和[发布回执](releases.md)核对。
 
 ## 职责与身份
 

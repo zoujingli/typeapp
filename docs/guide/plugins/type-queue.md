@@ -42,14 +42,14 @@ sequenceDiagram
 ```bash
 composer config minimum-stability RC
 composer config prefer-stable true
-composer require zoujingli/type-queue:1.0.0-rc.21
+composer require zoujingli/type-queue:1.0.0-rc.22
 ```
 
 这组命令对应 RC20；请先在[版本说明](../releases.md)确认公开状态，再安装同批组件并提交 `composer.lock`。当前接口以本页和所用 tag 的包 README 为准；RC14 应用继续使用原版本文档，不能混用新接口。
 
 ## 应用自动装配
 
-本节的统一 `application.jobs` 装配属于 RC21 候选，需要同批 `type-build` 与运行组件配套使用；历史 RC14 使用其包内登记入口。首次理解投递与处理可直接运行下方[底层接口与角色示例](#底层接口与角色示例)。
+本节的统一 `application.jobs` 装配属于 RC22 候选，需要同批 `type-build` 与运行组件配套使用；历史 RC14 使用其包内登记入口。首次理解投递与处理可直接运行下方[底层接口与角色示例](#底层接口与角色示例)。
 
 应用安装 `type-core`，开发依赖安装 `type-build`；队列组件本身仍不强制依赖 core。将实现 `Job::handle(JobContext $context, array $payload): void` 的业务类列入生产 sources，在 `type-app.json` 声明：
 
