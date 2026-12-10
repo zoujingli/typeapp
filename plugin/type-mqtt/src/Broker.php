@@ -450,57 +450,60 @@ final class Broker
             }
         } finally {
             $this->stopping = true;
-            $this->shutdownNative();
-            CoroutineRuntime::run(function (): void {
-                $scope = new ExecutionScope();
-                try {
-                    $scope->run(function (ExecutionScope $current): void {
-                        foreach ($this->connections as $connection) {
-                            $this->disconnect($connection, 0x8B);
-                            $connection->flush();
-                            $connection->close();
-                            $this->observeClosed($connection);
-                            $this->finishSession($connection);
-                            ++$this->closed;
-                        }
-                        $this->connections = [];
-                        // 已启动工作沿用原有界截止；正常停机不把仍可确认的事务强制转为未知。
-                        while ($this->commits !== [] || $this->closingSessions !== []) {
-                            $this->pollCommits();
-                            if ($this->commits !== []) {
-                                usleep(10000);
-                            }
-                        }
-                        if ($this->options->clustered && $this->nodeGeneration > 0 && $this->quarantinedCommits === 0) {
-                            $retired = $this->nodeRequest('node_close');
-                            if ($retired->state !== 'committed' || !$retired->released) {
-                                ++$this->nodeFailures;
-                            }
-                        }
-                        $this->nodeFences = [];
-                        $this->signals?->close();
-                        try {
-                            $this->observer?->stopped(time());
-                        } catch (\Throwable) {
-                            ++$this->observationFailures;
-                        }
-                    });
-                } finally {
+            try {
+                $this->shutdownNative();
+                CoroutineRuntime::run(function (): void {
+                    $scope = new ExecutionScope();
                     try {
-                        $scope->close();
+                        $scope->run(function (ExecutionScope $current): void {
+                            foreach ($this->connections as $connection) {
+                                $this->disconnect($connection, 0x8B);
+                                $connection->flush();
+                                $connection->close();
+                                $this->observeClosed($connection);
+                                $this->finishSession($connection);
+                                ++$this->closed;
+                            }
+                            $this->connections = [];
+                            // 已启动工作沿用原有界截止；正常停机不把仍可确认的事务强制转为未知。
+                            while ($this->commits !== [] || $this->closingSessions !== []) {
+                                $this->pollCommits();
+                                if ($this->commits !== []) {
+                                    usleep(10000);
+                                }
+                            }
+                            if ($this->options->clustered && $this->nodeGeneration > 0 && $this->quarantinedCommits === 0) {
+                                $retired = $this->nodeRequest('node_close');
+                                if ($retired->state !== 'committed' || !$retired->released) {
+                                    ++$this->nodeFailures;
+                                }
+                            }
+                            $this->nodeFences = [];
+                            try {
+                                $this->observer?->stopped(time());
+                            } catch (\Throwable) {
+                                ++$this->observationFailures;
+                            }
+                        });
                     } finally {
-                        if ($scope->state() !== 'closed') {
-                            $scope->awaitClosed();
+                        try {
+                            $scope->close();
+                        } finally {
+                            if ($scope->state() !== 'closed') {
+                                $scope->awaitClosed();
+                            }
+                            $this->eventGate?->close();
+                            $this->eventGate = null;
+                            $this->nativeEpochs = [];
+                            $this->pendingFdEvents = [];
+                            $this->closingNativeInstances = [];
+                            $this->pendingCertificates = [];
                         }
-                        $this->eventGate?->close();
-                        $this->eventGate = null;
-                        $this->nativeEpochs = [];
-                        $this->pendingFdEvents = [];
-                        $this->closingNativeInstances = [];
-                        $this->pendingCertificates = [];
                     }
-                }
-            });
+                });
+            } finally {
+                $this->signals?->close();
+            }
         }
     }
 

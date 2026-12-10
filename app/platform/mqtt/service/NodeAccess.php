@@ -18,6 +18,7 @@ use Type\Orm\Connection;
 use Type\Orm\DatabaseManager;
 use Type\Orm\Db;
 use Type\Runtime\Deadline;
+use Type\Runtime\CoroutineRuntime;
 use Type\Runtime\ExecutionScope;
 
 /** 协议节点的版本化接入策略及有界观察；人员身份由 Platform 管理，登录令牌不用于 MQTT。 */
@@ -62,20 +63,23 @@ final class NodeAccess implements IdentityAccessPolicy, CertificateAccessPolicy,
         $this->certificate = $certificate;
         $this->runId = bin2hex(random_bytes(16));
         $this->crlFetch = new CrlHttpsFetch();
-        $scope = new ExecutionScope(new Deadline(2.0));
-        try {
-            Db::configure($this->database);
-            $scope->run(function () use ($username, $password, $topicPrefix, $limits): void {
-                $connection = Db::connection('default', true);
-                CompatService::assertRuntime($connection);
-                RecoveryService::ready($connection);
-                AccessService::ensureBootstrap($connection, $username, $password, $topicPrefix);
-                QuotaService::ensureBootstrap($connection, $limits === [] ? QuotaService::defaults() : $limits);
-                RuntimeService::ensureBootstrap($connection, RuntimeService::fromListener($this->listener));
-            });
-        } finally {
-            $scope->close();
-        }
+        // 节点先在短期协程内完成存储预检，再由 Broker 启动监听循环。
+        CoroutineRuntime::run(function () use ($username, $password, $topicPrefix, $limits): void {
+            $scope = new ExecutionScope(new Deadline(2.0));
+            try {
+                Db::configure($this->database);
+                $scope->run(function () use ($username, $password, $topicPrefix, $limits): void {
+                    $connection = Db::connection('default', true);
+                    CompatService::assertRuntime($connection);
+                    RecoveryService::ready($connection);
+                    AccessService::ensureBootstrap($connection, $username, $password, $topicPrefix);
+                    QuotaService::ensureBootstrap($connection, $limits === [] ? QuotaService::defaults() : $limits);
+                    RuntimeService::ensureBootstrap($connection, RuntimeService::fromListener($this->listener));
+                });
+            } finally {
+                $scope->close();
+            }
+        });
     }
 
     /** @param \Closure(): array<string, bool|float|int> $statistics 从当前 Broker 公共入口读取实际资源。 */

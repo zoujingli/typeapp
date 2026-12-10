@@ -108,7 +108,10 @@ if ($operation === 'prepare') {
                     $tenant[] = $driver === 'mysql' ? ($argv[3] ?? '') : ($argv[4] ?? '');
                 }
                 $tenant[] = $candidate;
-                $checks['tenant'] = $tenant;
+                $checks['iot'] = $tenant;
+                if (in_array('mqtt', $features, true)) {
+                    $checks['mqtt'] = [...$tenant, '--scenario=mqtt'];
+                }
             }
             foreach ($checks as $feature => $arguments) {
                 $businessResult = (new Process([PHP_BINARY, ...$arguments], $root, $environment))->wait(900);

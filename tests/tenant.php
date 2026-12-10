@@ -14,6 +14,11 @@ use Type\Testing\Process;
  * 原生程序缺省使用开发入口，传入后在同一隔离数据库上验证最终应用。
  */
 $root = dirname(__DIR__);
+$scenario = 'tenant';
+if (str_starts_with(end($argv), '--scenario=')) {
+    $scenario = substr(array_pop($argv), strlen('--scenario='));
+    expect(in_array($scenario, ['mqtt'], true), '未知 Tenant 验收场景');
+}
 $driver = $argv[1] ?? 'sqlite';
 $toolsRoot = '';
 $program = '';
@@ -171,6 +176,12 @@ try {
     $context = $request('GET', '/public/context')['data'];
     expect($context['realm'] === 'system' && !$context['bound'] && $context['tenant'] === null, '主域名应进入未选客户的 System 登录');
     $token = $request('POST', '/platform/auth/login', ['login' => 'platform-root', 'password' => $environment['APP_PLATFORM_PASSWORD']])['data']['accessToken'];
+    if ($scenario === 'mqtt') {
+        require __DIR__ . '/fixtures/platform-mqtt-access.php';
+        verifyPlatformMqttAccess($command, $environment, $work, $request, $token);
+        echo $driver . "：平台 MQTT 节点 TLS 通信、凭据轮换与撤权生效通过。\n";
+        return;
+    }
     $me = $request('GET', '/platform/auth/me', [], $token)['data'];
     expect($me['user']['id'] === $installed['platform']['id'] && in_array('platform.tenants.create', $me['permissions'], true), '平台初始 RBAC 无效');
     expect(array_column($me['menus'], 'name') === ['平台工作台', '客户与物联', '平台权限', '运维监控', '平台设置'], '平台菜单未按功能分组排序');
