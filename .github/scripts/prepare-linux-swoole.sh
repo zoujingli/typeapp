@@ -8,8 +8,10 @@ set -euo pipefail
 task_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 [[ "$task_root" == "${GITHUB_WORKSPACE:?}" ]]
 cd "$task_root"
-# 仅显式源码重建使用这些选项；默认复用组件内置模块。
-export SWOOLE_CONFIGURE_OPTS="${SWOOLE_CONFIGURE_OPTS:---enable-swoole-thread --enable-swoole-pgsql --enable-swoole-sqlite}"
+# Linux 消费验收使用锁定源码和当前 ZTS SDK 构建共享模块。
+export TYPE_SWOOLE_BUILD_FROM_SOURCE=1
+export PATH="${PHP_HOME:?}/bin:$PATH"
+export SWOOLE_CONFIGURE_OPTS="${SWOOLE_CONFIGURE_OPTS:---enable-sockets --enable-mysqlnd --enable-cares --enable-swoole-thread --enable-swoole-pgsql --enable-swoole-sqlite}"
 task_built="$(bash tools/prepare-swoole-module.sh)"
 echo "prepare-swoole 返回：$task_built" >&2
 task_runtime_dir="$(dirname "${TYPE_NATIVE_PHP_INI:?}")"
