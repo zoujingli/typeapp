@@ -2,7 +2,7 @@
 
 物联中心是 TypeApp 的成品案例，采用单程序、多运行角色。Platform 管理平台与客户，System 管理当前 Tenant 的人员和系统设置，Center 管理该客户的设备及接入应用；通信层负责鉴权和原始消息路由，客户业务系统解释载荷。
 
-本文对应当前开发源码。历史发布版的程序、界面和原生证据保持各自身份；当前 RC20 候选已在 macOS ARM64 完成本地全量 AOT、无源码运行、真实 TLS MQTT、三库管理链路和 Platform/System/Center 业务路由 smoke；最终源码 SHA 以发布工作流回执为准。Linux 两个平台与 Windows 当前提交的正式 profile 矩阵、逐页面业务 CRUD 交互仍待验证。设计取舍见[架构与界面设计](https://github.com/zoujingli/typeapp/blob/main/docs/development/iot-control-client-design.md)，实际验证入口见[验收说明](https://github.com/zoujingli/typeapp/blob/main/docs/development/test-entrypoints.md)。
+RC21 已在 macOS ARM64 完成 SQLite 全量 AOT 和两次无源码部署。该程序验证了 Tenant 安装、RBAC、模拟交接、MQTT 模拟观察和真实 HTTP 隔离。真实 TLS MQTT、其他数据库及逐页 CRUD 的本版结果按[平台与验收](platforms.md)和[发布回执](releases.md)核对。
 
 ## 职责与身份
 

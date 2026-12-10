@@ -19,7 +19,7 @@ flowchart TB
   Native --> OS["目标操作系统"]
 ```
 
-这张图描述职责归属。交付形态是一个主程序，配置独立维护；RC20 候选按 Linux x64、Linux ARM64、macOS ARM64 三个平台分别构建 `sqlite`、`mysql`、`pgsql` profile，每次部署只选择一个匹配程序，Windows x64 当前只做诊断。当前候选版本与实际验收范围集中在[平台与验收](platforms.md)和[构建与部署](deployment.md#当前构建状态)。
+这张图描述职责归属。交付形态是一个主程序，配置独立维护；RC21 候选按 Linux x64、Linux ARM64、macOS ARM64 三个平台分别构建 `sqlite`、`mysql`、`pgsql` profile，每次部署只选择一个匹配程序，Windows x64 当前只做诊断。当前候选版本与实际验收范围集中在[平台与验收](platforms.md)和[构建与部署](deployment.md#当前构建状态)。
 
 | 层次 | 负责什么 | 由谁维护 |
 | --- | --- | --- |
