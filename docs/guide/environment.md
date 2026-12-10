@@ -2,7 +2,7 @@
 
 部署已验证的 TypeApp 单程序时，不需要另行安装 PHP、Swoole、Composer、Node.js 或编译工具。非系统原生运行库由构建流程校验并静态链接进程序；部署者准备匹配的操作系统与系统库基线、配置及应用实际使用的业务服务。
 
-RC25 候选目标为 Linux x64、Linux ARM64、macOS ARM64 × `sqlite`、`mysql`、`pgsql`，共 9 个单文件程序；Windows x64 仅保留诊断。RC25 尚未创建 GitHub Release，实际公开程序以发布回执为准。部署时只选择一个匹配平台和数据库的程序，配置可由环境变量或外置 `.env` 提供。普通启动不释放运行库；物联中心的页面由显式安装命令写入 `public/`。文件形态、系统基线和边界见[构建与部署](deployment.md#当前构建状态)。
+RC27 候选目标为 Linux x64、Linux ARM64、macOS ARM64 × `sqlite`、`mysql`、`pgsql`，共 9 个单文件程序；Windows x64 仅保留诊断。RC27 Release 完成前，实际公开程序以发布回执为准。部署时只选择一个匹配平台和数据库的程序，配置可由环境变量或外置 `.env` 提供。普通启动不释放运行库；物联中心的页面由显式安装命令写入 `public/`。文件形态、系统基线和边界见[构建与部署](deployment.md#当前构建状态)。
 
 ## 运行环境
 
@@ -16,7 +16,7 @@ RC25 候选目标为 Linux x64、Linux ARM64、macOS ARM64 × `sqlite`、`mysql`
 
 原生入口不因 `APP_ENV=dev` 获得开发调试权限。演示环境在已匹配的 HTTP 路由上拒绝业务写入，返回 `403 demo_readonly`；命令只开放查询白名单，内部 MQTT 存储 worker 再按动作限权。前端禁用按钮用于提示，无法替代后端限制。维护写入须停服并显式切换环境，外部备份和日志轮转可以继续。详细操作见[演示部署](deployment.md#只读演示部署)。
 
-这套规则适用于 RC25 候选和当前开发构建；历史 RC14 仍使用 `development/production`。升级时将旧配置明确迁为 `dev/prod`，不能直接给 RC14 配置新值。新程序拒绝旧值及未知值，不自动猜测环境。
+这套规则适用于 RC27 候选和当前开发构建；历史 RC14 仍使用 `development/production`。升级时将旧配置明确迁为 `dev/prod`，不能直接给 RC14 配置新值。新程序拒绝旧值及未知值，不自动猜测环境。
 
 ## 数据库 profile
 
