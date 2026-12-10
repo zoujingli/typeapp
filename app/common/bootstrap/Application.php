@@ -91,8 +91,8 @@ final class Application
             }
             $basePath = Settings::basePath($arguments[0] ?? '', $development);
             $configuration = ApplicationContext::configuration($basePath, $arguments[0] ?? '', $development);
-            // HTTP/MQTT 宿主拥有原生事件循环；业务 scope 在请求/消息处理内建立。
-            if (in_array($command, ['serve', 'center:mqtt', 'broker:run'], true)) {
+            // 常驻角色在进程层初始化监听或停止信号，业务在各自的协程作用域中运行。
+            if (in_array($command, ['serve', 'center:mqtt', 'broker:run', 'app:schedule'], true)) {
                 $context = new ApplicationContext($basePath, $arguments[0] ?? '', $development ? '1' : '0', '');
                 return (new ManagementCommand($context, $command))->run($configuration, array_slice($arguments, 2));
             }

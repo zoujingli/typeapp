@@ -112,6 +112,9 @@ if ($operation === 'prepare') {
                 if (in_array('mqtt', $features, true)) {
                     $checks['mqtt'] = [...$tenant, '--scenario=mqtt'];
                 }
+                if (in_array('scheduler', $features, true)) {
+                    $checks['scheduler'] = [...$tenant, '--scenario=scheduler'];
+                }
             }
             foreach ($checks as $feature => $arguments) {
                 $businessResult = (new Process([PHP_BINARY, ...$arguments], $root, $environment))->wait(900);

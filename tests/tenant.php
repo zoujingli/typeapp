@@ -17,7 +17,7 @@ $root = dirname(__DIR__);
 $scenario = 'tenant';
 if (str_starts_with(end($argv), '--scenario=')) {
     $scenario = substr(array_pop($argv), strlen('--scenario='));
-    expect(in_array($scenario, ['mqtt'], true), '未知 Tenant 验收场景');
+    expect(in_array($scenario, ['mqtt', 'scheduler'], true), '未知 Tenant 验收场景');
 }
 $driver = $argv[1] ?? 'sqlite';
 $toolsRoot = '';
@@ -142,7 +142,9 @@ try {
         $schema->rollBack();
     }
     $statement = null;
-    $schema = null;
+    if ($scenario !== 'scheduler') {
+        $schema = null;
+    }
     $listener = stream_socket_server('tcp://127.0.0.1:0', $number, $error);
     expect(is_resource($listener), '无法分配 HTTP 验证端口');
     $address = stream_socket_get_name($listener, false);
@@ -207,6 +209,13 @@ try {
     $config = $request('GET', $prefix . '/public/context')['data'];
     expect($config['bound'] && $config['tenant']['id'] === $first['tenant']['id'] && $config['site']['name'] === '客户甲', '客户配置未独立');
     $userToken = $request('POST', $prefix . '/system/auth/login', ['login' => 'root-user', 'password' => $first['credential']['password']])['data']['accessToken'];
+    if ($scenario === 'scheduler') {
+        require __DIR__ . '/fixtures/tenant-scheduler.php';
+        $request('POST', $prefix . '/system/auth/login', ['login' => 'root-user', 'password' => $first['credential']['password']]);
+        verifyTenantScheduler($schema, $command, $environment, $work);
+        echo $driver . "：审计清理、Redis 游标恢复和调度停止通过。\n";
+        return;
+    }
     $system = $request('GET', $prefix . '/system/auth/me', [], $userToken)['data'];
     expect($system['identity']['tenant_id'] === $first['tenant']['id'] && in_array('center.devices.read', $system['permissions'], true), '系统会话缺少客户归属或 Center 授权');
     expect(array_column($system['menus'], 'name') === ['系统工作台', '用户与权限', '物联中心', '系统管理'], '系统菜单未按功能排序');

@@ -18,6 +18,8 @@
 
 在命令末尾追加 `--scenario=mqtt` 可验证 Platform MQTT。验收以受信 TLS 连接订阅和发布消息，经平台轮换凭据后核对旧连接被断开、旧口令被拒绝及新凭据能够订阅，最后确认节点正常退出。
 
+在参数末尾使用 `--scenario=scheduler`，并用 `TYPE_REDIS_SERVER` 指定本机 `redis-server`。测试启动专用 Redis，通过应用调度命令清理到期的 Platform 与 System 审计，核对 Redis 重启后的执行历史和 SIGTERM 退出。
+
 ## 框架和前端门禁
 
 | 范围 | 入口 |
