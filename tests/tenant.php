@@ -17,7 +17,7 @@ $root = dirname(__DIR__);
 $scenario = 'tenant';
 if (str_starts_with(end($argv), '--scenario=')) {
     $scenario = substr(array_pop($argv), strlen('--scenario='));
-    expect(in_array($scenario, ['mqtt', 'scheduler', 'demo'], true), '未知 Tenant 验收场景');
+    expect(in_array($scenario, ['mqtt', 'scheduler', 'demo', 'legacy'], true), '未知 Tenant 验收场景');
 }
 $driver = $argv[1] ?? 'sqlite';
 $toolsRoot = '';
@@ -57,6 +57,14 @@ try {
         foreach (['HOST' => 'HOST', 'PORT' => 'PORT', 'DATABASE' => 'DATABASE', 'USER' => 'USERNAME', 'PASSWORD' => 'PASSWORD'] as $source => $target) {
             $environment['DB_' . $target] = $owned[$prefix . $source];
         }
+    }
+    if ($scenario === 'legacy') {
+        expect($program !== '', '旧安装边界验收需要候选程序');
+        require __DIR__ . '/fixtures/tenant-install-boundary.php';
+        $baseline = verifyTenantInstallBoundary($program, $driver, $work, $environment);
+        echo json_encode(['baseline' => $baseline, 'artifact-sha256' => hash_file('sha256', $program),
+            'driver' => $driver, 'legacy-installation' => 'rejected-intact'], JSON_THROW_ON_ERROR) . "\n";
+        return;
     }
     $install = new Process([...$command, 'app:install', 'platform-root', '平台超管'], $root, $environment);
     try {

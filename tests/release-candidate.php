@@ -110,6 +110,7 @@ if ($operation === 'prepare') {
                 $tenant[] = $candidate;
                 $checks['iot'] = $tenant;
                 $checks['iot-demo'] = [...$tenant, '--scenario=demo'];
+                $checks['iot-upgrade'] = [...$tenant, '--scenario=legacy'];
                 if (in_array('mqtt', $features, true)) {
                     $checks['mqtt'] = [...$tenant, '--scenario=mqtt'];
                 }
@@ -124,6 +125,13 @@ if ($operation === 'prepare') {
                 expect($businessResult->successful(), '最终候选业务验收失败：' . $feature . "\n" . $businessResult->stdout . $businessResult->stderr);
                 expect(hash_file('sha256', $candidate) === $record['sha256'], '业务验收期间候选字节改变');
                 $business[$feature] = ['status' => 'passed', 'artifact-sha256' => $record['sha256'], 'log-sha256' => hash_file('sha256', $log)];
+                if ($feature === 'iot-upgrade') {
+                    $receipt = json_decode($businessResult->stdout, true, 32, JSON_THROW_ON_ERROR);
+                    expect(($receipt['driver'] ?? null) === $driver && ($receipt['artifact-sha256'] ?? null) === $record['sha256']
+                        && ($receipt['legacy-installation'] ?? null) === 'rejected-intact', '旧安装拒绝回执与候选不符');
+                    $business[$feature]['baseline'] = $receipt['baseline'];
+                    $business[$feature]['legacy-installation'] = $receipt['legacy-installation'];
+                }
             }
         } finally {
             unlink($candidate . '.build.json');

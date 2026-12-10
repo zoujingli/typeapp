@@ -204,6 +204,7 @@ final class ReleaseTest extends TestCase
             $business[$feature] = ['status' => 'passed', 'artifact-sha256' => $sha, 'log-sha256' => str_repeat('e', 64)];
         }
         $business['iot-upgrade']['baseline'] = UpgradeBaseline::expected('linux-x64', $profile);
+        $business['iot-upgrade']['legacy-installation'] = 'rejected-intact';
         $record = [
             'protocol' => 2, 'delivery' => 'single-executable', 'status' => 'passed', 'source' => $source,
             'version' => $version, 'platform' => 'linux-x64', 'profile' => $profile, 'database' => $profile,
@@ -259,6 +260,12 @@ final class ReleaseTest extends TestCase
                 $different['acceptance'][$profile]['business']['iot-upgrade']['baseline'][$field] = 'not-the-published-baseline';
                 $invalid['different-baseline-' . $field] = $different;
             }
+            $missing = $record;
+            unset($missing['acceptance'][$profile]['business']['iot-upgrade']['legacy-installation']);
+            $invalid['missing-legacy-outcome'] = $missing;
+            $different = $record;
+            $different['acceptance'][$profile]['business']['iot-upgrade']['legacy-installation'] = 'converted';
+            $invalid['converted-legacy-installation'] = $different;
             foreach ($invalid as $case => $broken) {
                 $failure = null;
                 try {

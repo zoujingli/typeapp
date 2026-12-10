@@ -159,8 +159,9 @@ final class Candidate
                     || preg_match('/^[a-f0-9]{64}$/D', $business['log-sha256'] ?? '') !== 1) {
                     throw new \RuntimeException('候选缺少同一程序的业务验收：' . $feature);
                 }
-                if ($feature === 'iot-upgrade' && ($business['baseline'] ?? null) !== UpgradeBaseline::expected($platform, $profile)) {
-                    throw new \RuntimeException('候选升级未使用固定公开旧程序：' . $platform . '/' . $profile);
+                if ($feature === 'iot-upgrade' && (($business['baseline'] ?? null) !== UpgradeBaseline::expected($platform, $profile)
+                    || ($business['legacy-installation'] ?? null) !== 'rejected-intact')) {
+                    throw new \RuntimeException('候选缺少固定公开旧安装的拒绝及数据保全回执：' . $platform . '/' . $profile);
                 }
             }
             $service = $record['service'] ?? [];

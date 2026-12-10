@@ -22,6 +22,8 @@
 
 `--scenario=demo` 在全新安装中开通客户，再以 `APP_ENV=demo` 重启同一应用。测试验证 Platform 与 System 登录退出、维护命令和业务写入拒绝，并逐表比对认证与审计以外的业务数据。
 
+使用 `--scenario=legacy` 检查旧安装边界。先设置 `TYPEAPP_BUILD_PROFILE` 并运行 `php tools/release/prepare-upgrade-baseline.php` 核对公开旧版附件，再向 `tests/tenant.php` 传入同一 profile 的候选程序。测试让旧版建立独立数据库，使用空的前端目录分别执行候选的安装、升级预览、实际升级和迁移命令。每次拒绝后都比对表清单与全部行数据，包含迁移记录。候选封存时核对旧版身份、实际拒绝结果和被测程序摘要。
+
 ## 框架和前端门禁
 
 | 范围 | 入口 |
