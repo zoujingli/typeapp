@@ -36,6 +36,13 @@ if (PHP_OS_FAMILY === 'Windows') {
 }
 
 // 公开进程接口的同一套行为在三个 OS 执行；不伪造 PHP_OS_FAMILY。
+$environment = getenv();
+unset($environment['TYPE_PROCESS_MISSING']);
+$environment['TYPE_PROCESS_EMPTY'] = '';
+$result = (new Process([PHP_BINARY, '-n', '-r',
+    'echo json_encode([getenv("TYPE_PROCESS_EMPTY"), getenv("TYPE_PROCESS_MISSING")]);'], null, $environment))->wait(5);
+expect($result->successful() && $result->stdout === '["",false]', '子进程必须区分显式空值和未设置的环境变量');
+
 $command = [PHP_BINARY, '-r', 'echo $argv[1]; for ($i = 0; $i < 80; $i++) { fwrite(STDOUT, str_repeat("a", 8192)); fwrite(STDERR, str_repeat("b", 8192)); } exit(7);', '中文 空格 $(不执行) "引号"'];
 $process = new Process($command);
 $result = $process->wait(5);

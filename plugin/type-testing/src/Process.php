@@ -81,6 +81,14 @@ final class Process
                     $descriptors[$index] = $file;
                 }
             }
+            // proc_open 忽略关联数组中的空字符串，但接受原生 NAME= 条目。
+            // 保留显式清空的变量，例如 Git 的空 credential.helper 配置。
+            foreach ($environment ?? [] as $name => $value) {
+                if ($value === '' && is_string($name) && $name !== '') {
+                    unset($environment[$name]);
+                    $environment[] = $name . '=';
+                }
+            }
             $this->process = proc_open(
                 $command,
                 $descriptors,
