@@ -17,7 +17,7 @@ $root = dirname(__DIR__);
 $scenario = 'tenant';
 if (str_starts_with(end($argv), '--scenario=')) {
     $scenario = substr(array_pop($argv), strlen('--scenario='));
-    expect(in_array($scenario, ['mqtt', 'scheduler', 'demo', 'legacy'], true), '未知 Tenant 验收场景');
+    expect(in_array($scenario, ['mqtt', 'scheduler', 'demo', 'demo-store', 'legacy'], true), '未知 Tenant 验收场景');
 }
 $driver = $argv[1] ?? 'sqlite';
 $toolsRoot = '';
@@ -31,6 +31,7 @@ if ($driver === 'sqlite') {
     $program = $argv[3] ?? '';
 }
 expect(in_array($driver, ['sqlite', 'mysql', 'pgsql'], true), 'Tenant 验证只接受三种正式数据库驱动');
+expect($scenario !== 'demo-store' || $driver === 'pgsql', 'Demo 存储验收需要 PostgreSQL');
 if ($program !== '') {
     $program = preg_match('#^(?:/|[A-Za-z]:[\\\/])#', $program) === 1 ? $program : $root . '/' . $program;
     expect(is_file($program) && is_executable($program), '原生 Tenant 验证需要可执行应用程序：' . $program);
@@ -64,6 +65,18 @@ try {
         $baseline = verifyTenantInstallBoundary($program, $driver, $work, $environment);
         echo json_encode(['baseline' => $baseline, 'artifact-sha256' => hash_file('sha256', $program),
             'driver' => $driver, 'legacy-installation' => 'rejected-intact'], JSON_THROW_ON_ERROR) . "\n";
+        return;
+    }
+    if ($scenario === 'demo-store') {
+        require __DIR__ . '/postgres-sync.php';
+        require __DIR__ . '/fixtures/tenant-demo-store.php';
+        $sync = new PostgresSync($database, $work . '/standby', NativeDatabase::tools($driver, $toolsRoot));
+        try {
+            verifyTenantDemoStore($command, $work, $environment, $sync);
+        } finally {
+            $sync->close();
+        }
+        echo "pgsql：同步主备上的 Demo 存储只读、过期会话保留与精确清理通过。\n";
         return;
     }
     $install = new Process([...$command, 'app:install', 'platform-root', '平台超管'], $root, $environment);

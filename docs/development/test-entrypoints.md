@@ -22,6 +22,8 @@
 
 `--scenario=demo` 在全新安装中开通客户，再以 `APP_ENV=demo` 重启同一应用。测试验证 Platform 与 System 登录退出、维护命令和业务写入拒绝，并逐表比对认证与审计以外的业务数据。
 
+PostgreSQL 专用的 `--scenario=demo-store` 启动本机隔离主库和同步备库，通过 `center:mqtt-store` 管道验证 Demo 的查询、写入拒绝及按操作身份清理连接。测试对照两库全部协议表，确认过期会话也被保留。传入候选程序路径时，worker 直接运行该程序。
+
 使用 `--scenario=legacy` 检查旧安装边界。先设置 `TYPEAPP_BUILD_PROFILE` 并运行 `php tools/release/prepare-upgrade-baseline.php` 核对公开旧版附件，再向 `tests/tenant.php` 传入同一 profile 的候选程序。测试让旧版建立独立数据库，使用空的前端目录分别执行候选的安装、升级预览、实际升级和迁移命令。每次拒绝后都比对表清单与全部行数据，包含迁移记录。候选封存时核对旧版身份、实际拒绝结果和被测程序摘要。
 
 ## 框架和前端门禁

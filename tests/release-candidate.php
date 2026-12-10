@@ -113,6 +113,9 @@ if ($operation === 'prepare') {
                 $checks['iot-upgrade'] = [...$tenant, '--scenario=legacy'];
                 if (in_array('mqtt', $features, true)) {
                     $checks['mqtt'] = [...$tenant, '--scenario=mqtt'];
+                    if ($driver === 'pgsql') {
+                        $checks['iot-demo-store'] = [...$tenant, '--scenario=demo-store'];
+                    }
                 }
                 if (in_array('scheduler', $features, true)) {
                     $checks['scheduler'] = [...$tenant, '--scenario=scheduler'];
