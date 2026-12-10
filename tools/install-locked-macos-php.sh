@@ -38,6 +38,10 @@ if [[ -f "$task_prefix/.build-identity" && "$(cat "$task_prefix/.build-identity"
   exit 0
 fi
 
+# Homebrew 的库目录包含版本号。Actions 缓存按脚本身份复用时，旧的
+# configure 产物可能继续引用已不存在的 Cellar 路径，必须在重新配置前
+# 删除整个源码构建目录和残留安装前缀，避免 make 复用过期依赖文件。
+rm -rf "$task_work/php-$task_version" "$task_work/redis-6.3.0" "$task_prefix"
 mkdir -p "$task_work" "$task_prefix/etc/php.d"
 task_archive="$task_work/php-$task_version.tar.xz"
 if [[ ! -f "$task_archive" ]]; then
