@@ -20,6 +20,8 @@
 
 在参数末尾使用 `--scenario=scheduler`，并用 `TYPE_REDIS_SERVER` 指定本机 `redis-server`。测试启动专用 Redis，通过应用调度命令清理到期的 Platform 与 System 审计，核对 Redis 重启后的执行历史和 SIGTERM 退出。
 
+`--scenario=demo` 在全新安装中开通客户，再以 `APP_ENV=demo` 重启同一应用。测试验证 Platform 与 System 登录退出、维护命令和业务写入拒绝，并逐表比对认证与审计以外的业务数据。
+
 ## 框架和前端门禁
 
 | 范围 | 入口 |

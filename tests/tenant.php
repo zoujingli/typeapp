@@ -17,7 +17,7 @@ $root = dirname(__DIR__);
 $scenario = 'tenant';
 if (str_starts_with(end($argv), '--scenario=')) {
     $scenario = substr(array_pop($argv), strlen('--scenario='));
-    expect(in_array($scenario, ['mqtt', 'scheduler'], true), '未知 Tenant 验收场景');
+    expect(in_array($scenario, ['mqtt', 'scheduler', 'demo'], true), '未知 Tenant 验收场景');
 }
 $driver = $argv[1] ?? 'sqlite';
 $toolsRoot = '';
@@ -142,7 +142,7 @@ try {
         $schema->rollBack();
     }
     $statement = null;
-    if ($scenario !== 'scheduler') {
+    if (!in_array($scenario, ['scheduler', 'demo'], true)) {
         $schema = null;
     }
     $listener = stream_socket_server('tcp://127.0.0.1:0', $number, $error);
@@ -209,6 +209,15 @@ try {
     $config = $request('GET', $prefix . '/public/context')['data'];
     expect($config['bound'] && $config['tenant']['id'] === $first['tenant']['id'] && $config['site']['name'] === '客户甲', '客户配置未独立');
     $userToken = $request('POST', $prefix . '/system/auth/login', ['login' => 'root-user', 'password' => $first['credential']['password']])['data']['accessToken'];
+    if ($scenario === 'demo') {
+        require __DIR__ . '/fixtures/tenant-demo.php';
+        expect($server->stop(5)->successful(), '进入演示环境前 HTTP 服务未正常停止');
+        $environment['APP_ENV'] = 'demo';
+        $server = new Process([...$command, 'serve'], $root, $environment);
+        verifyTenantDemo($server, $client, $request, $schema, $tables, $driver, $command, $environment, $prefix, $first['credential']['password']);
+        echo $driver . "：演示环境两端登录退出、业务写入拒绝及业务数据保持通过。\n";
+        return;
+    }
     if ($scenario === 'scheduler') {
         require __DIR__ . '/fixtures/tenant-scheduler.php';
         $request('POST', $prefix . '/system/auth/login', ['login' => 'root-user', 'password' => $first['credential']['password']]);

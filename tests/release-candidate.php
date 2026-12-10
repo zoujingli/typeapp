@@ -109,6 +109,7 @@ if ($operation === 'prepare') {
                 }
                 $tenant[] = $candidate;
                 $checks['iot'] = $tenant;
+                $checks['iot-demo'] = [...$tenant, '--scenario=demo'];
                 if (in_array('mqtt', $features, true)) {
                     $checks['mqtt'] = [...$tenant, '--scenario=mqtt'];
                 }
