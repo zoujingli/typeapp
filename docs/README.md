@@ -39,7 +39,7 @@
 
 从 `type-project` 创建应用，用 Composer 安装所需的框架组件，再编译和验证自己的业务。先阅读[环境与依赖](guide/environment.md)区分开发机、构建机与部署机；[基础能力](guide/capabilities.md)帮助确定应用需要哪些组件。物联中心展示设备接入与多租户业务的组合方式。
 
-物联中心当前以 RC24 候选源码为准：前端在构建期编入主程序，首次安装同时准备账号和页面，后续由显式命令更新托管静态文件。RC24 尚未形成预发布 Release；Linux x64、Linux ARM64 和 macOS ARM64 的候选结果仍需由同一 Release 工作流回执确认；安装步骤见[版本下载](guide/releases.md)，页面更新与修复见[前端安装与更新](guide/deployment.md#前端安装与更新)。历史 RC14 的公开下载与四平台验收保留在版本页。
+物联中心当前以 RC25 候选源码为准：前端在构建期编入主程序，首次安装同时准备账号和页面，后续由显式命令更新托管静态文件。RC25 尚未形成预发布 Release；Linux x64、Linux ARM64 和 macOS ARM64 的候选结果仍需由同一 Release 工作流回执确认；安装步骤见[版本下载](guide/releases.md)，页面更新与修复见[前端安装与更新](guide/deployment.md#前端安装与更新)。历史 RC14 的公开下载与四平台验收保留在版本页。
 
 <div class="doc-paths">
   <a class="start-guide" href="#/guide/quickstart">
@@ -55,14 +55,14 @@
 
 ## 创建第一个应用
 
-当前[版本安装教程](guide/releases.md#composer-按版本安装)对应 RC24，确认该版本公开后创建 `my-app`、选择数据库并安装同批组件。在应用根目录检查实际入口：
+当前[版本安装教程](guide/releases.md#composer-按版本安装)对应 RC25，确认该版本公开后创建 `my-app`、选择数据库并安装同批组件。在应用根目录检查实际入口：
 
 ```bash
 php dev.php help
 php dev.php check
 ```
 
-提交应用的 `composer.lock`，固定实际安装版本；RC 仍是候选版。[连续目录教程](guide/tutorial.md)通过共同装配与脚手架完成第二模块，再连接缓存、事件、Outbox、队列、调度和同一原生验收；本页教程对应 RC24，不能混用 RC14 组件。已有本地模板或需要 Git 检出的用户，可使用[快速开始](guide/quickstart.md)中的 `type create` 或 tag 克隆入口。
+提交应用的 `composer.lock`，固定实际安装版本；RC 仍是候选版。[连续目录教程](guide/tutorial.md)通过共同装配与脚手架完成第二模块，再连接缓存、事件、Outbox、队列、调度和同一原生验收；本页教程对应 RC25，不能混用 RC14 组件。已有本地模板或需要 Git 检出的用户，可使用[快速开始](guide/quickstart.md)中的 `type create` 或 tag 克隆入口。
 
 <div class="guide-grid">
   <a class="guide-card" href="#/guide/typephp"><span class="guide-index">AOT <span aria-hidden="true">↗</span></span><strong>TypePHP 全量编译</strong><span>从 PHP 生产实现到原生程序，理解编译流程、覆盖范围与验证边界。</span><span class="guide-meta">TYPEPHP</span></a>

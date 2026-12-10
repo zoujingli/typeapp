@@ -35,18 +35,18 @@ flowchart TB
 
 ## 安装与依赖
 
-组件源码按 Apache-2.0 提供，位于 `plugin/type-mqtt/`。尚未发布稳定版本标签。独立消费者应核对真实安装副本并提交 `composer.lock`。RC24 候选的 `type-core`、`type-orm`、`type-runtime` 由 Composer 自动解析；`type-core` 依赖用于复用 HTTP 能力，历史 RC14 不包含该依赖。启用 PostgreSQL 持久后端时应用另行安装 `type-orm-pgsql`，见[组件安装](../components.md)。以下安装命令在独立应用根执行；空项目先执行 `composer init --name=example/mqtt-broker --no-interaction`，不要覆盖已有应用的清单或入口。
+组件源码按 Apache-2.0 提供，位于 `plugin/type-mqtt/`。尚未发布稳定版本标签。独立消费者应核对真实安装副本并提交 `composer.lock`。RC25 候选的 `type-core`、`type-orm`、`type-runtime` 由 Composer 自动解析；`type-core` 依赖用于复用 HTTP 能力，历史 RC14 不包含该依赖。启用 PostgreSQL 持久后端时应用另行安装 `type-orm-pgsql`，见[组件安装](../components.md)。以下安装命令在独立应用根执行；空项目先执行 `composer init --name=example/mqtt-broker --no-interaction`，不要覆盖已有应用的清单或入口。
 
 ```sh
 composer config minimum-stability RC
 composer config prefer-stable true
-composer require zoujingli/type-mqtt:1.0.0-rc.24
+composer require zoujingli/type-mqtt:1.0.0-rc.25
 ```
 
 这组命令对应 RC20；请先在[版本说明](../releases.md)确认公开状态，再安装同批组件并提交 `composer.lock`。当前接口以本页和所用 tag 的包 README 为准；RC14 应用继续使用原版本文档，不能混用新接口。启用 PostgreSQL 持久后端时，添加同版本驱动：
 
 ```sh
-composer require zoujingli/type-orm-pgsql:1.0.0-rc.24
+composer require zoujingli/type-orm-pgsql:1.0.0-rc.25
 ```
 
 PHP 要求 `>=8.4 <8.6`，依赖 OpenSSL、PCRE、JSON 及上述组件；持久后端需要 PDO PostgreSQL。通信、线程、协程与事件循环复用 Swoole `>=6.3.1 <7` 的官方能力，允许固定官方内置 PHP 库按官方机制加载。Broker 优先使用经典 Server，不可用时由 Coroutine Socket 提供 TCP/TLS；客户端统一使用 Coroutine Socket，非协程调用沿现有 CoroutineRuntime 使用官方 Scheduler。持久 worker 是独立命令进程，私有 IPC 的平台机制和截止规则见[MQTT 通信](../communications/mqtt.md)。原生运行仍需对应扩展，不回退执行业务 PHP 源码。

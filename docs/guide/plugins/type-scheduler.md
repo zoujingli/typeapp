@@ -32,14 +32,14 @@ flowchart TD
 ```bash
 composer config minimum-stability RC
 composer config prefer-stable true
-composer require zoujingli/type-scheduler:1.0.0-rc.24
+composer require zoujingli/type-scheduler:1.0.0-rc.25
 ```
 
 这组命令对应 RC20；请先在[版本说明](../releases.md)确认公开状态，再安装同批组件并提交 `composer.lock`。当前接口以本页和所用 tag 的包 README 为准；RC14 应用继续使用原版本文档，不能混用新接口。
 
 ## 应用自动装配
 
-本节的统一 `application.schedules` 装配属于 RC24 候选，需要同批 `type-build` 与运行组件配套使用；历史 RC14 使用其包内登记入口。首次理解调度行为可直接运行下方[底层接口与角色示例](#底层接口与角色示例)。
+本节的统一 `application.schedules` 装配属于 RC25 候选，需要同批 `type-build` 与运行组件配套使用；历史 RC14 使用其包内登记入口。首次理解调度行为可直接运行下方[底层接口与角色示例](#底层接口与角色示例)。
 
 应用安装 `type-core`，开发依赖安装 `type-build`；scheduler 组件本身不强制依赖 core。Task 保持 `run(TaskContext $context): array`，具体类型构造依赖自动推导。接口和标量歧义使用统一 `application.bindings`，不手写任务工厂列表。
 
@@ -214,7 +214,7 @@ FileStateStore 使用同机本地文件与稳定 .lock，写临时文件后同�
 
 当前开发版若在保存 `running` 时因容量等原因失败，不执行任务工厂，关闭本次空作用域并释放状态锁。此时 `ready=false`、`state=stopped`、`in_flight=0`，`storage_failures` 增加；只有实际资源尚未关闭的任务才继续占用在途额度。文件容量拒绝保留原状态与游标；应先核对存储错误、备份状态，再调整历史保留量或恢复写入条件后重启，不能直接清空游标。外部 Redis 写入结果未知时仍需对账，不能据此宣称写入已回滚。
 
-RC24 候选的 FileStateStore 已接入共用本地文件校验，接受 Unix 绝对路径与 Windows 完整盘符路径，拒绝 UNC、设备路径、越界分量、链接及特殊文件。路径失败保持 `TYPE_SCHEDULER_STORE`，不自动改建目录或清空状态；父目录须由受信任账户管理。历史 RC14 仍使用旧路径校验；Windows 真实文件、锁与原子替换仍需专项验收。多主机协调使用 RedisStateStore。
+RC25 候选的 FileStateStore 已接入共用本地文件校验，接受 Unix 绝对路径与 Windows 完整盘符路径，拒绝 UNC、设备路径、越界分量、链接及特殊文件。路径失败保持 `TYPE_SCHEDULER_STORE`，不自动改建目录或清空状态；父目录须由受信任账户管理。历史 RC14 仍使用旧路径校验；Windows 真实文件、锁与原子替换仍需专项验收。多主机协调使用 RedisStateStore。
 
 新执行者把遗留 running 标为 interrupted，保留身份供对账，该次不会自动重试。任务失败也不自动重试；有重试需要时显式投递[队列](type-queue.md)，仍以业务稳定 ID 幂等。
 
@@ -263,7 +263,7 @@ work 3 1000 总共检查三轮，轮间相隔 1000 毫秒，不代表必然执�
 
 `stop($drainSeconds = 5.0)` 取消 ready、停止后续 tick 和本轮剩余补跑；不能撤销已执行外部效果。`statistics()` 提供 triggered、failed、interrupted、lease_conflicts、storage_failures 和 limit_reached 等有界计数。
 
-RC24 候选的命令轮询以 Swoole Channel 等待轮间间隔，调用 `stop()` 或存储失败撤销就绪时直接关闭通道唤醒，不周期检查停止状态；原生取消一次等待不会提前执行下一轮。物联中心 `app:schedule` 已接入 `ProcessSignals`，不必等完整轮间间隔才退出。独立应用仍由宿主登记信号并调用 `stop()`；Windows 控制事件还需宿主持续 `dispatch()`。在途工作以真实完成和持久记录为准，失去 Redis 租约后不能写成功状态；接管者保留 `interrupted` 供业务核对。这些接线不属于历史 RC14。
+RC25 候选的命令轮询以 Swoole Channel 等待轮间间隔，调用 `stop()` 或存储失败撤销就绪时直接关闭通道唤醒，不周期检查停止状态；原生取消一次等待不会提前执行下一轮。物联中心 `app:schedule` 已接入 `ProcessSignals`，不必等完整轮间间隔才退出。独立应用仍由宿主登记信号并调用 `stop()`；Windows 控制事件还需宿主持续 `dispatch()`。在途工作以真实完成和持久记录为准，失去 Redis 租约后不能写成功状态；接管者保留 `interrupted` 供业务核对。这些接线不属于历史 RC14。
 
 Scheduler 不拥有应用另行创建的 RedisManager。停止调度后，仍需关闭外层 Redis Scope 和管理器。
 

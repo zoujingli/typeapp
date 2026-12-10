@@ -56,7 +56,7 @@ MQTT 完整规范义务、故障域与容量仍需逐项闭合，详见[实现�
 
 PostgreSQL 已有完整重置后物理 PDO 复用；MySQL、SQLite 当前安全关闭，完整复用仍是待交付能力。逻辑租约复用与物理连接复用不能混称。
 
-RC24 候选提供模型聚合、批量写入、受管时间、关系写入、`firstOrCreate()`、驱动专属 upsert 和 Schema 声明；创建协程 PDO 前检查所选驱动的官方 hook。RC20 九项原生构建均失败。MySQL/SQLite 完整会话重置复用继续保留专项。具体[能力边界](database.md#常用能力边界)与 [ORM 补齐顺序](roadmap.md#orm-补齐顺序)分别说明现有入口和验收要求。
+RC25 候选提供模型聚合、批量写入、受管时间、关系写入、`firstOrCreate()`、驱动专属 upsert 和 Schema 声明；创建协程 PDO 前检查所选驱动的官方 hook。RC20 九项原生构建均失败。MySQL/SQLite 完整会话重置复用继续保留专项。具体[能力边界](database.md#常用能力边界)与 [ORM 补齐顺序](roadmap.md#orm-补齐顺序)分别说明现有入口和验收要求。
 
 ## 后台任务与通用服务
 
@@ -81,8 +81,8 @@ Redis 服务只由实际使用它的应用准备，不是所有 TypeApp 应用�
 | `type-testing`、独立消费者与平台 CI | 公开接口、真实三库和协议、故障与资源释放；结果绑定准确产物身份 |
 | 性能与容量验证 | 固定负载多轮测量，记录吞吐、尾延迟、错误及资源占用 |
 
-RC20 的九项原生构建均失败。RC24 的验收进度见发布记录。安装方式见[版本安装](releases.md)。平台的实际范围和工具链结果见[平台与验收](platforms.md)，其余能力缺口与实施优先顺序见[实现规划](roadmap.md#推进顺序)。
+RC20 的九项原生构建均失败。RC25 的验收进度见发布记录。安装方式见[版本安装](releases.md)。平台的实际范围和工具链结果见[平台与验收](platforms.md)，其余能力缺口与实施优先顺序见[实现规划](roadmap.md#推进顺序)。
 
 ## 运行能力 profile
 
-应用构建配置通过 `build-profiles` 固定数据库和功能闭包。RC24 候选程序分别为 Linux x64、Linux ARM64、macOS ARM64 的 `sqlite`、`mysql`、`pgsql` 版本；程序只带选中的 PDO 驱动和实际需要的静态归档。部署机不安装 PHP、Composer、Node、Swoole 或编译器，但 MySQL、PostgreSQL、Redis 仍是外部服务。profile 不匹配时在连接前返回稳定错误，不让缺失扩展在业务深处才暴露。
+应用构建配置通过 `build-profiles` 固定数据库和功能闭包。RC25 候选程序分别为 Linux x64、Linux ARM64、macOS ARM64 的 `sqlite`、`mysql`、`pgsql` 版本；程序只带选中的 PDO 驱动和实际需要的静态归档。部署机不安装 PHP、Composer、Node、Swoole 或编译器，但 MySQL、PostgreSQL、Redis 仍是外部服务。profile 不匹配时在连接前返回稳定错误，不让缺失扩展在业务深处才暴露。
