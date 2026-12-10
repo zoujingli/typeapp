@@ -31,7 +31,7 @@ composer test:orm-suite
 composer test:orm-suite-native
 ```
 
-独立消费者必须保留 Swoole `>=6.2 <7`，报告记录 PHP、Swoole 版本、加载方式（静态或动态）、实际 PDO 驱动、构建包清单及运行模式。未配置 `TYPE_MYSQL_*` 或 `TYPE_PGSQL_*` 时，相关矩阵应明确标记为未运行，不得用 SQLite 结果代替。
+独立消费者必须保留 Swoole `>=6.3.1 <7`，报告记录 PHP、Swoole 版本、加载方式（静态或动态）、实际 PDO 驱动、构建包清单及运行模式。未配置 `TYPE_MYSQL_*` 或 `TYPE_PGSQL_*` 时，相关矩阵应明确标记为未运行，不得用 SQLite 结果代替。
 
 ## 交付判定
 

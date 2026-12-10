@@ -44,17 +44,17 @@ flowchart TB
 
 ## 安装与依赖
 
-需要 PHP `>=8.4 <8.6`、Swoole `>=6.2 <7` 和 `type-runtime`；Swoole 依赖由运行组件传递提供。本组件不额外要求 PDO 或 Redis。
+需要 PHP `>=8.4 <8.6`、Swoole `>=6.3.1 <7` 和 `type-runtime`；Swoole 依赖由运行组件传递提供。本组件不额外要求 PDO 或 Redis。
 
 在消费应用根执行以下命令，源码与完整 API 说明也随包安装：
 
 ```bash
 composer config minimum-stability RC
 composer config prefer-stable true
-composer require zoujingli/type-validate:1.0.0-rc.19
+composer require zoujingli/type-validate:1.0.0-rc.20
 ```
 
-这组命令对应 RC19；请先在[版本说明](../releases.md)确认公开状态，再安装同批组件并提交 `composer.lock`。当前接口以本页和所用 tag 的包 README 为准；RC14 应用继续使用原版本文档，不能混用新接口。
+这组命令对应 RC20；请先在[版本说明](../releases.md)确认公开状态，再安装同批组件并提交 `composer.lock`。当前接口以本页和所用 tag 的包 README 为准；RC14 应用继续使用原版本文档，不能混用新接口。
 
 ## 最小使用示例
 

@@ -35,15 +35,15 @@ TypePHP 将以上生产实现整体编译；非系统原生运行库由构建校
 
 ## 安装与版本
 
-源码在 [TypeApp 主仓](https://github.com/zoujingli/typeapp/tree/main/plugin/type-core)维护，经分发子仓进入 Packagist。以下命令对应 RC19 批次，公开状态以[版本说明](https://iots.top/#/guide/releases)为准；Composer 自动解析传递依赖。
+源码在 [TypeApp 主仓](https://github.com/zoujingli/typeapp/tree/main/plugin/type-core)维护，经分发子仓进入 Packagist。以下命令对应 RC20 批次，公开状态以[版本说明](https://iots.top/#/guide/releases)为准；Composer 自动解析传递依赖。
 
 ```sh
 composer config minimum-stability RC
 composer config prefer-stable true
-composer require zoujingli/type-core:1.0.0-rc.19
+composer require zoujingli/type-core:1.0.0-rc.20
 ```
 
-本页接口对应 RC19，使用同批组件并提交 `composer.lock` 固定实际版本及来源；构建、测试工具放在 `require-dev`。RC 仍为预发布版，验收范围见[版本说明](https://iots.top/#/guide/releases)。RC14 应用继续使用 [RC14 包文档](https://github.com/zoujingli/type-core/blob/v1.0.0-rc.14/README.md)，不要混用新版接口。安装和升级核对统一见[版本与接口依据](https://iots.top/#/guide/components?id=版本与接口依据)。
+本页接口对应 RC20，使用同批组件并提交 `composer.lock` 固定实际版本及来源；构建、测试工具放在 `require-dev`。RC 仍为预发布版，验收范围见[版本说明](https://iots.top/#/guide/releases)。RC14 应用继续使用 [RC14 包文档](https://github.com/zoujingli/type-core/blob/v1.0.0-rc.14/README.md)，不要混用新版接口。安装和升级核对统一见[版本与接口依据](https://iots.top/#/guide/components?id=版本与接口依据)。
 
 - `Configuration` 保存不可变的字符串快照，环境变量在应用启动时读取，合法空字符串和 `0` 不被默认值覆盖。
 - `Command::run` 接收配置快照与命令参数，返回进程退出码；业务失败可抛异常。
@@ -114,7 +114,7 @@ function main(): void
 
 ## AOT 与运行要求
 
-源码开发必须满足 `ext-swoole >=6.2 <7`。HTTP、WebSocket、TCP、UDP 复用 Swoole 原生能力，各协议按目标平台选择并验收适用的 Server、协程 Server 或 Socket。TypePHP 编译核心与 PSR 生产源码；单程序构建从匹配 SDK 静态链接 PHPX、libphp、Swoole 及实际扩展，部署端无需安装这些扩展。
+源码开发必须满足 `ext-swoole >=6.3.1 <7`。HTTP、WebSocket、TCP、UDP 复用 Swoole 原生能力，各协议按目标平台选择并验收适用的 Server、协程 Server 或 Socket。TypePHP 编译核心与 PSR 生产源码；单程序构建从匹配 SDK 静态链接 PHPX、libphp、Swoole 及实际扩展，部署端无需安装这些扩展。
 
 当前 `HttpServerInterface` 只管理 HTTP 请求与响应。`SwooleServer` 对带 `Upgrade` 的请求返回 `501 / upgrade_not_supported` 并关闭连接。需要 HTTP 与 WebSocket 共用服务和端口时，由一个 `WebSocket\Server` 实例持有监听，通过 `onRequest()` 显式处理普通 HTTP 请求。
 

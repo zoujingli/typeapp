@@ -2,7 +2,7 @@
 
 这是独立业务项目的起点，包名为 `zoujingli/type-project`。TypeApp 是面向原生交付的 PHP 应用框架，以 TypePHP 全量编译生产实现。Plugins 由 Composer 安装，生产组件与业务一起编译；Swoole 作为内置原生运行库随应用交付。主仓中的物联中心是成品案例，不随本模板分发。用本模板创建自己的应用，再按需安装 `type-xxxx` 组件，即可开发其他业务系统。框架组件在公开开发主仓维护，消费应用通过 Packagist 安装对应公开分发包；模板不包含主仓 path repository、分发凭据、缓存/Redis 依赖或全部组件源码。
 
-模板与物联中心分别验收。版本发布会核对公开安装的模板与组件提交，再执行全量 AOT、三库应用、HTTP、正常停止和原生部署回归。当前工具链采用 TypePHP `v0.10.1`、PHPX 2.9.8 及固定的 Swoole 6.3 RC1 后开发快照；已发布版本、各平台结果与实际边界见[平台支持表](https://iots.top/#/guide/platforms?id=当前平台状态)。
+模板与物联中心分别验收。版本发布会核对公开安装的模板与组件提交，再执行全量 AOT、三库应用、HTTP、正常停止和原生部署回归。当前工具链采用 TypePHP `v0.10.1`、PHPX 2.9.8 及固定的 Swoole `v6.3.1`；已发布版本、各平台结果与实际边界见[平台支持表](https://iots.top/#/guide/platforms?id=当前平台状态)。
 
 ## 环境与交付
 
@@ -18,12 +18,12 @@
 
 ## 创建与驱动选择
 
-模板的 `composer.json` 保存组件版本策略，选择驱动时沿用原驱动约束、其他组件约束与稳定性。本模板已固定第一方生产及开发依赖为 `1.0.0-rc.19`，允许 `RC` 稳定性；创建应用不会自动安装依赖。
+模板的 `composer.json` 保存组件版本策略，选择驱动时沿用原驱动约束、其他组件约束与稳定性。本模板已固定第一方生产及开发依赖为 `1.0.0-rc.20`，允许 `RC` 稳定性；创建应用不会自动安装依赖。
 
-以下步骤用于 RC19 同批版本。执行前核对[版本发布页](https://github.com/zoujingli/typeapp/releases/tag/v1.0.0-rc.19)已经公开；发布门禁尚未通过时，不从旧版本拼装这些接口。
+以下步骤用于 RC20 候选批次。执行前核对[版本说明](https://iots.top/#/guide/releases)确认 RC20 已公开；发布门禁尚未通过时，不从旧版本拼装这些接口。
 
 ```sh
-composer create-project --no-install --no-plugins --no-scripts zoujingli/type-project my-app 1.0.0-rc.19
+composer create-project --no-install --no-plugins --no-scripts zoujingli/type-project my-app 1.0.0-rc.20
 cd my-app
 php configure.php sqlite
 composer install --no-plugins --no-scripts
@@ -58,7 +58,7 @@ php vendor/bin/type dev type-app.json help
 需要通过 Git 查看模板源码时，也可使用公开 HTTPS 地址，无需 SSH 密钥：
 
 ```sh
-git clone --branch v1.0.0-rc.19 --single-branch https://github.com/zoujingli/type-project.git my-app
+git clone --branch v1.0.0-rc.20 --single-branch https://github.com/zoujingli/type-project.git my-app
 cd my-app
 php configure.php sqlite
 composer install --no-plugins --no-scripts

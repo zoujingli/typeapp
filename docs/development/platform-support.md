@@ -53,7 +53,7 @@ Windows ORM 验收由原生数据库装置另外创建两个独立端口和数�
 ## 继续验收的前置条件
 
 - Windows：SDK 准备入口默认复用 `plugin/type-build/resources/swoole` 中匹配 PHP 8.5.10 ZTS x64/embed 的 DLL；仅在 `TYPE_SWOOLE_BUILD_FROM_SOURCE=1` 时下载固定 Swoole 源码及专用 phpize 工具。RC14 已完成独立模块、SDK 与完整应用回归；每次更换输入仍须核对扩展依赖、SDK 布局、模块版本和官方内置库。应用 PHP 装置先探测子进程已有扩展，避免重复加载；模块可通过 `TYPE_SWOOLE_MODULE` 显式定位。
-- 已编译线程：`NativeBuilder` 要求已适配并重编译的 PHPX、Swoole `startNative`/`NATIVE_ENTRY_ABI=2` 与 fiber 通知配置；官方 Swoole 6.2.2 的普通 Thread 不提供这些项目标识。具体接入见[已编译业务线程](compiled-business-threads.md)。
+- 已编译线程：`NativeBuilder` 要求已适配并重编译的 PHPX、Swoole 6.3.1 官方 Thread API 与 fiber 通知配置。具体接入见[已编译业务线程](compiled-business-threads.md)。
 - macOS 扩展构建：设置与所选 PHP SDK 相符的 `MACOSX_DEPLOYMENT_TARGET`，通过 `pkg-config` 定位匹配的 OpenSSL。实际模块须使用两级符号绑定，TLS 符号明确链接到所选 OpenSSL；不能依赖平面命名空间从已加载的系统库中猜测同名实现。用真实 TCP/TLS 与 WSS 行为验证链接结果。
 - 完整应用：SDK 或生产输入变化后重新执行受影响的应用、通信、三库、发布搬迁与无源码部署。历史 Windows 目录搬迁测试未禁止读取外部源码/SDK；RC14 的三个数据库 profile EXE 分别用受限令牌和 ACL 完成对应数据库隔离，核对源码、SDK 和开发工具拒绝访问及权限恢复。全部协议组合仍按各自场景验收。
 

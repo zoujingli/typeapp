@@ -23,7 +23,7 @@ TypePHP 将应用、核心组件、生产依赖及生成声明编译为原生程
 
 ## 安装与依赖
 
-需要 PHP `>=8.4 <8.6`、Swoole `>=6.2 <7`，依赖 `type-runtime` 和 PSR HTTP 接口。Swoole 是本组件配置、命令与 HTTP、WebSocket、TCP、UDP 通信入口的运行时基础；安装本包时即校验该硬依赖。
+需要 PHP `>=8.4 <8.6`、Swoole `>=6.3.1 <7`，依赖 `type-runtime` 和 PSR HTTP 接口。Swoole 是本组件配置、命令与 HTTP、WebSocket、TCP、UDP 通信入口的运行时基础；安装本包时即校验该硬依赖。
 
 以上是源码开发与构建要求。单程序构建从匹配的静态 SDK 链接 Swoole、PHPX、libphp 和实际扩展；`type-build` 自带的 Swoole 共享模块用于开发及共享库回归。部署机使用主程序和外置配置，准备内容见[环境与依赖](../environment.md)。
 
@@ -32,10 +32,10 @@ TypePHP 将应用、核心组件、生产依赖及生成声明编译为原生程
 ```bash
 composer config minimum-stability RC
 composer config prefer-stable true
-composer require zoujingli/type-core:1.0.0-rc.19
+composer require zoujingli/type-core:1.0.0-rc.20
 ```
 
-这组命令对应 RC19；请先在[版本说明](../releases.md)确认公开状态，再安装同批组件并提交 `composer.lock`。当前接口以本页和所用 tag 的包 README 为准；RC14 应用继续使用原版本文档，不能混用新接口。
+这组命令对应 RC20；请先在[版本说明](../releases.md)确认公开状态，再安装同批组件并提交 `composer.lock`。当前接口以本页和所用 tag 的包 README 为准；RC14 应用继续使用原版本文档，不能混用新接口。
 
 ## 最小使用示例
 
@@ -218,13 +218,13 @@ sequenceDiagram
 
 ### HTTP 引擎
 
-`SwooleServer::serve()` 在 Unix 采用经典单 worker，在 Windows 直接启动协程 HTTP；要求 Swoole `>=6.2 <7`，允许固定官方内置 PHP 库。编译业务线程有独立入口：`serveThread()` 接收共享监听副本，`serveThreadOwned()` 在线程内创建监听，两者都不会由 `serve()` 自动启用。各路径共用 PSR 处理链，但监听与停止监督分别装配；缺少相应运行能力时明确失败。TLS 可交给受信任反向代理终止。
+`SwooleServer::serve()` 在 Unix 采用经典单 worker，在 Windows 直接启动协程 HTTP；要求 Swoole `>=6.3.1 <7`，允许固定官方内置 PHP 库。编译业务线程有独立入口：`serveThread()` 接收共享监听副本，`serveThreadOwned()` 在线程内创建监听，两者都不会由 `serve()` 自动启用。各路径共用 PSR 处理链，但监听与停止监督分别装配；缺少相应运行能力时明确失败。TLS 可交给受信任反向代理终止。
 
 本 HTTP 入口对协议升级返回 `501 / upgrade_not_supported`。要共用 HTTP 与 WebSocket 服务和端口，使用下一节的 `WebSocket\Server` 持有监听，通过 `onRequest()` 接收普通 HTTP 请求并显式装配处理链，见[共用服务](../communications/websocket.md#http-与-websocket-共用服务)。同步数据库调用要配置超时；生产并发和资源预算按实际入口验收。
 
 `onWorkerStop` 是零参数资源清理回调：Unix `serve()` 在实际 worker 的同步停止阶段调用；Windows `serve()` 在协程 HTTP 事件循环退出后调用，没有另一个 worker 进程。回调应关闭该宿主持有的连接池和日志，不再启动新工作。调用者仍在自己的 `finally` 中关闭自身资源；请求 Scope 不能代替长期资源所有者，强制终止不能保证清理回调执行。
 
-需要调用外部 HTTP/HTTPS 时，开发源码提供受管 `Http\Client`，由当前 `ExecutionScope` 管理 TLS、总期限、正文预算及关闭，返回 PSR 响应。此接口属于 RC19 候选，历史 RC14 不包含；完整示例、版本边界与错误码见[HTTP 客户端](../communications/http.md#受管-http-客户端（开发源码）)。
+需要调用外部 HTTP/HTTPS 时，开发源码提供受管 `Http\Client`，由当前 `ExecutionScope` 管理 TLS、总期限、正文预算及关闭，返回 PSR 响应。此接口属于 RC20 候选，历史 RC14 不包含；完整示例、版本边界与错误码见[HTTP 客户端](../communications/http.md#受管-http-客户端（开发源码）)。
 
 ## WebSocket
 

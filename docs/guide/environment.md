@@ -2,7 +2,7 @@
 
 部署已验证的 TypeApp 单程序时，不需要另行安装 PHP、Swoole、Composer、Node.js 或编译工具。非系统原生运行库由构建流程校验并静态链接进程序；部署者准备匹配的操作系统与系统库基线、配置及应用实际使用的业务服务。
 
-RC19 候选目标为 Linux x64、Linux ARM64、macOS ARM64 × `sqlite`、`mysql`、`pgsql`，共 9 个单文件程序；Windows x64 仅保留诊断，RC19 已创建为预发布 Release，当前公开 Linux x64 与 Linux ARM64 的 6 个 profile；macOS ARM64 三个附件仍待补齐。部署时只选择一个匹配平台和数据库的程序，配置可由环境变量或外置 `.env` 提供。普通启动不释放运行库；物联中心的页面由显式安装命令写入 `public/`。文件形态、系统基线和边界见[构建与部署](deployment.md#当前构建状态)。
+RC20 候选目标为 Linux x64、Linux ARM64、macOS ARM64 × `sqlite`、`mysql`、`pgsql`，共 9 个单文件程序；Windows x64 仅保留诊断。RC20 尚未创建 GitHub Release，实际公开程序以发布回执为准。部署时只选择一个匹配平台和数据库的程序，配置可由环境变量或外置 `.env` 提供。普通启动不释放运行库；物联中心的页面由显式安装命令写入 `public/`。文件形态、系统基线和边界见[构建与部署](deployment.md#当前构建状态)。
 
 ## 运行环境
 
@@ -16,7 +16,7 @@ RC19 候选目标为 Linux x64、Linux ARM64、macOS ARM64 × `sqlite`、`mysql`
 
 原生入口不因 `APP_ENV=dev` 获得开发调试权限。演示环境在已匹配的 HTTP 路由上拒绝业务写入，返回 `403 demo_readonly`；命令只开放查询白名单，内部 MQTT 存储 worker 再按动作限权。前端禁用按钮用于提示，无法替代后端限制。维护写入须停服并显式切换环境，外部备份和日志轮转可以继续。详细操作见[演示部署](deployment.md#只读演示部署)。
 
-这套规则适用于 RC19 候选和当前开发构建；历史 RC14 仍使用 `development/production`。升级时将旧配置明确迁为 `dev/prod`，不能直接给 RC14 配置新值。新程序拒绝旧值及未知值，不自动猜测环境。
+这套规则适用于 RC20 候选和当前开发构建；历史 RC14 仍使用 `development/production`。升级时将旧配置明确迁为 `dev/prod`，不能直接给 RC14 配置新值。新程序拒绝旧值及未知值，不自动猜测环境。
 
 ## 数据库 profile
 
@@ -36,13 +36,13 @@ RC19 候选目标为 Linux x64、Linux ARM64、macOS ARM64 × `sqlite`、`mysql`
 | 原生构建 | 目标平台编译工具、PHP ZTS/embed 静态 SDK、PHPX、实际扩展与锁定依赖；物联中心另需 Node.js/pnpm 构建页面 | TypePHP 全量编译，`type-build` 校验真实 embed 环境，将运行库静态链接并内嵌前端资源 |
 | 生产部署 | 匹配的操作系统与架构、已验收的程序、外置配置、数据目录及所用业务服务 | 执行已编译应用；无需安装 PHP、Swoole、Composer、TypePHP 或编译 SDK |
 
-开发 PHP 的版本范围是 `>=8.4 <8.6`，Swoole 范围是 `>=6.2 <7`；这不代表任意组合都能使用内置模块。当前源码的原生构建锁定 PHP 8.5.12 ZTS、TypePHP `v0.10.1` 提交 c5599c5c、PHPX 2.9.8，准确输入取自项目的 `toolchain.lock.json` 与 `composer.lock`。官方 Swoole 稳定版已到 6.2.6，6.3.0-rc2 仍为预发布版本；当前项目适配快照暂不替换，待补丁重放、模块重建和原生矩阵验收完成后再同步。已发布版本使用各自封存的工具链，不能将当前源码的版本套用到旧 Release。
+开发 PHP 的版本范围是 `>=8.4 <8.6`，Swoole 范围是 `>=6.3.1 <7`；这不代表任意组合都能使用内置模块。当前源码的原生构建锁定 PHP 8.5.12 ZTS、TypePHP `v0.10.1` 提交 c5599c5c、PHPX 2.9.8 和 Swoole `v6.3.1` 提交 `16a1cec6f3f76f36af59e3d7c2bb0b2631a42a5c`，准确输入取自项目的 `toolchain.lock.json` 与 `composer.lock`。已发布版本使用各自封存的工具链，不能将当前源码的版本套用到旧 Release。
 
 通用模板的 HTTP `serve()` 按平台选择执行方式：Unix 使用经典 worker，Windows 使用协程 HTTP 与控制台停止事件。Windows PHP CLI 使用控制台处理器，原生产物使用编译的控制事件桥；入口需要可用控制台，不能把关闭窗口等同于正常排空。主仓生产 HTTP 采用业务线程内协程。具体入口已实现不等于完整平台验收通过，选择环境时按[平台与验收](platforms.md)核对实际场景。
 
 ## 构建机如何复用内置运行库
 
-构建组件的 `resources/swoole/` 保存已提供目标平台的 Swoole 模块、清单和原始许可证。当前源码固定 6.3 开发快照 `81404909`（运行时字符串 `6.3.0RC1`），包含 RC1 后续修复，不标为正式 6.3.0。各平台是否完成该基线重建，以[模块说明](https://github.com/zoujingli/typeapp/blob/main/plugin/type-build/resources/swoole/README.md)为准。独立应用安装包含这些资源的 `type-build` 版本后，可直接从组件安装位置复用，无需复制主仓目录或另行下载、编译 Swoole。生产单程序则在构建期静态链接匹配的运行库，部署机无需人工安装这些扩展。
+构建组件的 `resources/swoole/` 保存已提供目标平台的 Swoole 模块、清单和原始许可证。当前源码固定官方 Swoole `v6.3.1`，提交 `16a1cec6f3f76f36af59e3d7c2bb0b2631a42a5c`，包含对应适配。各平台是否完成该基线重建，以[模块说明](https://github.com/zoujingli/typeapp/blob/main/plugin/type-build/resources/swoole/README.md)为准。独立应用安装包含这些资源的 `type-build` 版本后，可直接从组件安装位置复用，无需复制主仓目录或另行下载、编译 Swoole。生产单程序则在构建期静态链接匹配的运行库，部署机无需人工安装这些扩展。
 
 | 内置模块 | 构建匹配条件 |
 | --- | --- |

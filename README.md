@@ -4,9 +4,9 @@ TypeApp 是面向原生交付的 PHP 应用框架。用 PHP 编写业务，按�
 
 框架提供通信、数据、任务与资源管理能力。Swoole 作为内置原生运行库提供网络与并发支持，由构建流程管理并随应用交付，无需在部署端单独安装。TypePHP 和 Composer 用于构建，业务请求不依赖它们。
 
-**交付一个主程序文件，配置使用环境变量或外置文件，启动不释放运行库。** 当前 `v1.0.0-rc.19` 已固定到 tag 提交 `b485f0bbc8d7578749a1dce98d7586897f9e00fe`，目标矩阵为 Linux x64、Linux ARM64、macOS ARM64 × `sqlite`、`mysql`、`pgsql`，共 9 个发布 profile；Windows x64 仅保留诊断，不生成本 RC 附件。RC19 已创建为预发布 Release，当前公开 Linux x64 与 Linux ARM64 的 6 个 profile；macOS ARM64 三个附件仍待补齐，使用前须选择已公开的 Linux 程序；安装方法见[版本安装](docs/guide/releases.md)，系统基线与业务服务要求见[环境与依赖](docs/guide/environment.md)。
+**交付一个主程序文件，配置使用环境变量或外置文件，启动不释放运行库。** 当前工作区正在准备 `v1.0.0-rc.20` 候选，尚未创建该版本 tag 或 GitHub Release。目标矩阵为 Linux x64、Linux ARM64、macOS ARM64 × `sqlite`、`mysql`、`pgsql`，共 9 个发布 profile；Windows x64 仅保留诊断，不生成本 RC 附件。发布前不得按 RC20 下载或安装，候选范围见[版本安装](docs/guide/releases.md)，系统基线与业务服务要求见[环境与依赖](docs/guide/environment.md)。
 
-文档站：[iots.top](https://iots.top)。新业务从 `type-project` 创建；主仓附带的物联中心展示框架如何组成业务产品。也可以访问[在线 Demo](https://demo.iots.top)，使用页面公布的演示身份体验物联中心；Demo 是独立部署，版本、数据和账号以站点实际状态为准，不代表 RC19 Release 已公开。正式安装不会预置通用账号或默认口令。
+文档站：[iots.top](https://iots.top)。新业务从 `type-project` 创建；主仓附带的物联中心展示框架如何组成业务产品。也可以访问[在线 Demo](https://demo.iots.top)，使用页面公布的演示身份体验物联中心；Demo 是独立部署，版本、数据和账号以站点实际状态为准，不代表当前 RC20 候选已公开。正式安装不会预置通用账号或默认口令。
 
 ## 从开发到运行
 
@@ -28,20 +28,20 @@ flowchart TB
 
 TypePHP 的编译流程和输入边界见[TypePHP 全量编译](docs/guide/typephp.md)。当前源码锁定 PHP 8.5.12 ZTS、TypePHP `c5599c5c`（v0.10.1 对应提交）及 PHPX 2.9.8，直接复用上游的类常量符号、提升属性作用域和持久字符串实现。工具链与生产依赖分别由 `toolchain.lock.json` 和 `composer.lock` 固定；[语法基线](docs/standards/typephp.md)说明保留适配的原因。实际验证范围见[平台与验收](docs/guide/platforms.md)，已发布版本保留各自的验收身份。
 
-构建组件另附 Linux x64 / ARM64、macOS ARM64、Windows x64 的 Swoole 共享模块，用于开发及共享库回归；生产单程序使用静态 SDK。当前源码固定 6.3 开发快照 `81404909`，运行时版本字符串为 `6.3.0RC1`，不是正式 6.3.0。官方稳定线已更新到 6.2.6，6.3.0-rc2 仍属于预发布版本；本项目继续使用已完成项目适配的 6.3 RC1 后快照，待 RC2 完成补丁重放、模块重建和原生矩阵验收后再同步。模块重建进度见[构建输入](plugin/type-build/resources/swoole/README.md)。基础需求和已有入口见[基础能力](docs/guide/capabilities.md)，未完成项见[实现规划](docs/guide/roadmap.md)。
+构建组件另附 Linux x64 / ARM64、macOS ARM64、Windows x64 的 Swoole 共享模块，用于开发及共享库回归；生产单程序使用静态 SDK。当前源码与适配器固定官方 Swoole `v6.3.1`，提交为 `16a1cec6f3f76f36af59e3d7c2bb0b2631a42a5c`，归档 SHA-256 为 `0c5eb790ca61ef236e7f5fbd3249ce9f1a4ea8a30123cb530d2480485f31d1ec`。共享模块只有在使用同一源码身份完成重建并更新清单后才可计入发布矩阵，模块重建进度见[构建输入](plugin/type-build/resources/swoole/README.md)。基础需求和已有入口见[基础能力](docs/guide/capabilities.md)，未完成项见[实现规划](docs/guide/roadmap.md)。
 
-RC19 的当前候选证据按平台和 profile 单独记录；Linux x64 与 Linux ARM64 的 6 个静态 profile 已通过发布验收并进入预发布附件，macOS ARM64 已完成本地 AOT、三库管理链路和真实 TLS MQTT 验证但尚未生成公开附件，Windows 仅保留诊断。历史 RC14 的四平台、十二程序结果保留在[升级验收记录](docs/evidence/typephp-upgrade-0.9.4.md)，不能继承为 RC19 的通过结论。
+RC20 的候选证据按平台和 profile 单独记录。Linux x64 与 Linux ARM64 的静态 profile 结果仍需以本轮 Release 工作流回执确认，macOS ARM64 已完成本地 AOT、三库管理链路和真实 TLS MQTT 验证但尚未形成公开附件，Windows 仅保留诊断。历史 RC14 的四平台、十二程序结果保留在[升级验收记录](docs/evidence/typephp-upgrade-0.9.4.md)，不能继承为 RC20 的通过结论。
 
 ## 快速开始
 
-开发机准备 PHP `>=8.4 <8.6`、Composer、匹配的 Swoole 和所选 PDO 扩展，具体分工见[环境与依赖](docs/guide/environment.md)。[版本安装示例](docs/guide/releases.md#composer-按版本安装)与当前教程已准备为 RC19，待该版本公开后创建 `my-app`，选择数据库并安装同批组件，然后在应用根目录执行：
+开发机准备 PHP `>=8.4 <8.6`、Composer、匹配的 Swoole 和所选 PDO 扩展，具体分工见[环境与依赖](docs/guide/environment.md)。[版本安装示例](docs/guide/releases.md#composer-按版本安装)与当前教程已准备为 RC20，待该版本公开后创建 `my-app`，选择数据库并安装同批组件，然后在应用根目录执行：
 
 ```bash
 php dev.php help
 php dev.php check
 ```
 
-安装后提交应用的 `composer.lock`，固定实际依赖版本。[连续目录教程](docs/guide/tutorial.md)从同一 RC19 批次创建第二模块，再演练缓存、事件、Outbox、队列与调度；已有 RC14 应用继续使用原 tag 的说明，升级差异见[版本说明](docs/guide/releases.md#从-历史-rc14-迁移到-rc19)。生产构建还须准备目标平台的静态 SDK，按[构建与部署](docs/guide/deployment.md)执行 `composer build`。
+安装后提交应用的 `composer.lock`，固定实际依赖版本。[连续目录教程](docs/guide/tutorial.md)从同一 RC20 批次创建第二模块，再演练缓存、事件、Outbox、队列与调度；已有 RC14 应用继续使用原 tag 的说明，升级差异见[版本说明](docs/guide/releases.md#从-历史-rc14-迁移到-rc20)。生产构建还须准备目标平台的静态 SDK，按[构建与部署](docs/guide/deployment.md)执行 `composer build`。
 
 本地模板与 Git tag 创建方式见[快速开始](docs/guide/quickstart.md)。`dev-main` 跟进子仓开发分支，不一定与当前 RC 相同；按版本安装才能复现本批次。
 

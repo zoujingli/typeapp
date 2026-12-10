@@ -4,7 +4,7 @@
 
 ## 当前 SDK 前提
 
-平台现状见[平台与验收](../guide/platforms.md)。当前完整应用声明了编译线程；`NativeBuilder` 先检查已适配并重编译的 PHPX，再核对 Swoole 的 `startNative`、`NATIVE_ENTRY_ABI=2` 和 fiber 通知配置。组件消费者没有使用线程时通过 AOT，不证明该入口可用。
+平台现状见[平台与验收](../guide/platforms.md)。当前完整应用声明了编译线程；`NativeBuilder` 先检查已适配并重编译的 PHPX，再核对 Swoole 6.3.1 的官方 Thread API 和 fiber 通知配置。组件消费者没有使用线程时通过 AOT，不证明该入口可用。
 
 各平台必须使用同一锁定的 TypePHP、PHPX、Swoole 版本与构建开关；Swoole Thread、Coroutine 和 Server 的实际可用性由目标产物探针确认。仅打开某个扩展开关或通过静态检查不能证明完整应用线程、协程和通信入口可用。
 
@@ -54,7 +54,7 @@ $thread->join();
 $status = $thread->getExitStatus();
 ```
 
-返回 Swoole 原有的线程句柄。所有者必须在主请求关闭前显式 `join()`，随后读取 `0–255` 的角色退出码；字符串参数复制到线程自己的请求。当前启动信封采用 JSON，字符串须为有效 UTF-8，编码后上限为 1 MiB。未知入口和超预算分别返回 `compiled_thread_unknown`、`compiled_thread_payload_limit`；缺少编译入口或受控线程模块返回 `compiled_thread_unavailable`。编码失败保留 `JsonException`。
+返回 Swoole 原有的线程句柄。所有者必须在主请求关闭前显式 `join()`，随后从 `getExitStatus()` 读取 `0–255` 的角色退出码。TypeApp 的编译入口把业务返回的整数交给官方 `exit()`，因此该入口的 `getResult()` 保持 `null`；直接使用官方 `Thread` 脚本入口时，脚本 `return` 的值才由 `getResult()` 提供。字符串参数复制到线程自己的请求。当前启动信封采用 JSON，字符串须为有效 UTF-8，编码后上限为 1 MiB。未知入口和超预算分别返回 `compiled_thread_unknown`、`compiled_thread_payload_limit`；缺少编译入口或受控线程模块返回 `compiled_thread_unavailable`。编码失败保留 `JsonException`。
 
 线程消息协议为 `2`，生成器与 `CoroutineRuntime::THREAD_ENTRY_PROTOCOL` 必须一致；构建器在生成入口前拒绝不兼容组件。信封包含入口、业务数据及主线程安装并验证的 hook flags，仍由 `startThread()` 统一形成，业务接口不增加参数。生成入口调用内部 `enterThread()`，检查消息与原生参数一致、字段完整、当前处于新线程且尚未进入协程；缺失或被替换的消息返回 `compiled_thread_message_invalid`，缺必需 flags 返回 `swoole_hook_startup_required`。该协议同时参与生成器和构建内容身份，旧生成入口不能作为新构建缓存复用。
 
@@ -68,7 +68,7 @@ $status = $thread->getExitStatus();
 
 固定上游 `living` 在线程实际进入前是 false，并在 PHP/TSRM 最后清理之前变为 false；`isAlive()` 不能证明 join 不阻塞。`joinable()` 只说明仍有 join 所有权，`activeCount()` 不能归属某一线程，detach 也不证明资源已回收。原生脚本诊断连续 30 次观察到创建后立即 isAlive=false，收到 Queue 就绪后 join 仍等待约 20–25ms；该诊断不是 AOT 验收。
 
-当前内置模块提供 TypeApp 私有 `Thread::joinWithin(0..60000)` 与 `TYPEAPP_JOIN_ABI=1`。Unix 路径在现有 PhpThread 句柄保存标准 C++ future，在线程执行器完整返回后调用 `promise::set_value_at_thread_exit()`，由标准库在线程局部析构结束后通知；Windows 路径等待原生线程句柄变为有信号状态，覆盖 MSVC 的通知可能早于 TLS 析构结束的情况。没有新增工作池、线程或扫描器，不依赖上述 living 标记。等待阻塞调用方 OS 线程，不能用于业务协程中的非零等待；由独立主控线程使用。毫秒参数约束完成通知的等待预算，调度及最后的原生 join 不构成硬实时保证，也不代替永久阻塞时的独立故障退出。
+TypeApp 直接复用 Swoole 的官方 `isAlive()`、`join()`、`joinable()`、`getExitStatus()` 和 `getResult()`。编译业务入口的退出码来自 `getExitStatus()`，官方脚本入口的返回值来自 `getResult()`。这些方法分别反映运行状态、join 所有权和结果可用性，不能作为硬截止或资源回收的替代。需要硬截止时由上层停止业务、保留句柄并在独立进程边界处理无法回收的角色，不增加私有等待方法。
 
 线程角色沿用 `CoroutineRuntime::run()` 进入官方 Scheduler，已有协程时直接执行，保留启动期验证的 hook flags。库按 Swoole 请求初始化加载；自行装配官方 `Swoole\Coroutine\run()` 时需明确局部 `hook_flags`，避免默认补齐 `SWOOLE_HOOK_ALL` 改变既定配置。协程通过 Channel、sleep 或实际异步操作让出时，PHPX 保存各协程的 lexical/fake scope 与调试栈；Native 对象继续由整个请求的根注册表保持可达，协程结束顺序不要求后进先出。
 
@@ -78,18 +78,18 @@ $status = $thread->getExitStatus();
 
 ### 控制参数与生产监督
 
-编译线程入口新增可选第四参数 `Thread\Map`，TypeApp 私有能力为 `TYPEAPP_CONTROL_ARGUMENT_ABI=1`。运行时仅在使用它时检查能力；原两参数及仅带 Socket 的三参数调用不变。Map 固定在子线程 `getArguments()[2]`，无 Socket 时下标 1 是 null；原生 ZendArray/ThreadResource 负责共享数据引用，各线程创建自己的 Zend 对象。当前生产调用者为 `ThreadSupervisor` 与 `SwooleServer::serveThread()`，不经业务源码解释或文件消息通道。
+编译线程入口可传递 `Thread\Map`。Map 固定在子线程 `getArguments()[2]`，无 Socket 时下标 1 是 null；Swoole 原生 ZendArray/ThreadResource 负责共享数据引用，各线程创建自己的 Zend 对象。当前生产调用者为 `ThreadSupervisor` 与 `SwooleServer::serveThread()`，不经业务源码解释或文件消息通道。
 
 固定上游 `ArrayItem::fetch()` 缺少 `IS_NULL` 分支，`ZendArray::to_array()` 的未初始化局部值沿用了前一项。独立原生脚本线程诊断传入 `['marker', null, Map]`，实际类型为 `string/string/Map`；同一诊断在补齐 `RETVAL_NULL()` 后为 `string/null/Map`。此最小修正归入原六文件线程适配，不改线程参数序列化、共享或回收机制；上游修复 null 还原后撤除该分支补丁。脚本诊断仅证明原生缺口，编译入口另由无源码消费者验证。
 
-监督使用既有停止信号入口、原生 Timer 和 `joinWithin(0)`，拥有启动/进度/停止期限、全部线程句柄以及不可回收时的进程终止入口，退出码为 `75`。Unix 使用 `_Exit`，Windows 使用 `TerminateProcess`；不创建线程池、自动重启器或独立原生扫描线程。部分启动失败也先停止并回收已启动线程，再抛出原错误。每线程只用 Map 的 `stop/ready/pulse/failed` 四个固定标量键；异步 I/O 的真实完成与资源责任仍由原调用者持有。完整 HTTP 契约见[生产线程生命周期](http-native-threads.md#生产线程生命周期)。
+监督使用既有停止信号入口、原生 Timer 和官方 `isAlive()`/`join()`，拥有启动/进度/停止期限、全部线程句柄以及不可回收时的进程终止入口，退出码为 `75`。停止期限只覆盖可观察的排空阶段，官方 `join()` 仍按阻塞语义回收，不能承诺最终 C++ TLS 清理具有时限。Unix 使用 `_Exit`，Windows 使用 `TerminateProcess`；不创建线程池、自动重启器或独立原生扫描线程。部分启动失败也先停止并回收已启动线程，再抛出原错误。每线程只用 Map 的 `stop/ready/pulse/failed` 四个固定标量键；异步 I/O 的真实完成与资源责任仍由原调用者持有。完整 HTTP 契约见[生产线程生命周期](http-native-threads.md#生产线程生命周期)。
 
 ## 受控工具链
 
 基础版本为工具链锁中的 PHP 8.5.12 ZTS、TypePHP `v0.10.1` 与 PHPX 2.9.8。额外适配只写显式的独立源码副本，先核对原文件 SHA-256 和替换次数，不修改已安装的共享 vendor 或 SDK。
 
-- `Type\Build\SwooleThreadSource::apply($directory)` 接受 Swoole 源码 `814049090dd9ba8000adc6cd09ad09dd3f0c9989`，增加 `Thread::startNative` 与 `NATIVE_ENTRY_ABI=2`。这是 RC1 后的开发快照，实际报告 **6.3.0RC1**。中断钩子在进程模块初始化/关闭时安装/恢复，线程不相互覆盖；关闭回调使用其自身的有效 bailout 边界。标准流 FD 副本的注册和请求关闭回收已由上游承担，项目不再重复维护所有权标记及 RSHUTDOWN 处理；原生入口同时登记上游的已构造状态，拒绝二次构造。当前构建使用 `swoole.enable_library=On` 和 `swoole.enable_fiber_mock=On`；旧模块必须重建，不能只凭 ABI 2 继续复用。
-- `Type\Build\PhpxThreadSource::apply($directory)` 接受锁定 PHPX 2.9.8 源码，按线程和协程隔离调试与权限状态，保护 Native finalizer 的堆清理边界。持久字符串直接复用上游 interned 存储，项目已删除重复补丁；`String::offsetSet()` 和 `Variant::setByteOfStr()` 使用 `zend_string_separate()` 取得可写副本，不能使用只按引用计数判断的 `SEPARATE_STRING`。重新编译整份 PHPX；ABI 2、头文件、核心、debug、GC 及字符串源码摘要共同防止混用旧适配。
+- `Type\Build\SwooleThreadSource::apply($directory)` 接受固定 Swoole 6.3.1 源码，复用官方 `Thread` 构造器、`isAlive()`、`join()`、`joinable()`、`getExitStatus()`、`getResult()` 及参数复制。适配只保留请求启动失败收尾、数组 null 槽位和协程中断钩子隔离，旧模块必须使用同一源码身份重建。
+- `Type\Build\PhpxThreadSource::apply($directory)` 接受锁定 PHPX 2.9.8 源码，按线程和协程隔离调试与权限状态，保护 Native finalizer 的堆清理边界。持久字符串直接复用上游 interned 存储，项目已删除重复补丁；`String::offsetSet()` 和 `Variant::setByteOfStr()` 使用 `zend_string_separate()` 取得可写副本，不能使用只按引用计数判断的 `SEPARATE_STRING`。重新编译整份 PHPX，并用头文件、核心、debug、GC 及字符串源码摘要防止混用旧适配。
 - `TypephpCompatibility` 使用受审 TypePHP 生成接缝，分离进程主入口与请求初始化；线程应用的主入口直接调用已编译 Zend handler，不使用 `eval`。全局常量存储使用 TLS，类与接口常量使用 Zend 自有的请求常量表；未静态解析的属性读取、nullsafe 读取及数组间接写入携带调用方权限，私有回调在解包后仍保留声明作用域。初始化错误先在编译缓存存活时报告，再按已获得的请求阶段清理。
 
 构建器检查 PHPX 源码与头文件摘要，自动要求 Swoole，使用同一运行配置探测线程方法并启动编译子进程。应用模块声明实际运行配置中的扩展依赖，让 PDO 驱动先完成初始化、Swoole 再接管协程驱动，在 ZTS 符号发布和 RINIT 收集前完成应用注册；工作线程由 Swoole 创建 TSRM 请求并查找已编译入口。主入口只在主线程执行一次。

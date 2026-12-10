@@ -36,7 +36,7 @@ flowchart TB
 
 每篇均包含协议模型、组件入口、配置、完整示例、双端操作、预期结果、应用设计、关闭与排障。示例使用独立练习应用的 `app/main.php`，不要覆盖现有业务入口。先按[组件安装](components.md#安装组件)配置真实依赖源并固定 `composer.lock`；HTTP、TCP、UDP、WebSocket 安装 `type-core` 与 `type-runtime`，MQTT 按其教程准备依赖。
 
-通信能力已统一接入 Swoole，应用按协议选择组件即可。以下源码练习需要 PHP CLI `>=8.4 <8.6`、Swoole `>=6.2 <7`，用 `php --ri swoole` 检查当前 CLI。原生构建默认复用 `type-build` 内置的匹配模块，生产部署使用完整运行包；安装组件不会自动修改开发 CLI 的 ini，具体分工见[环境与依赖](environment.md)。版本和构建选项固定后再验证对应协议。
+通信能力已统一接入 Swoole，应用按协议选择组件即可。以下源码练习需要 PHP CLI `>=8.4 <8.6`、Swoole `>=6.3.1 <7`，用 `php --ri swoole` 检查当前 CLI。原生构建默认复用 `type-build` 内置的匹配模块，生产部署使用完整运行包；安装组件不会自动修改开发 CLI 的 ini，具体分工见[环境与依赖](environment.md)。版本和构建选项固定后再验证对应协议。
 
 示例推荐 PHP 8.5 CLI；TCP 半关闭对 PHP 8.5 常量的要求见 [TCP 实例](communications/tcp.md#完整实例：有界回显)。示例文件只声明函数和类。开发时使用[开发启动器](components.md#运行声明式示例)，安装锁定的 TypePHP 开发工具、加载官方兼容文件并调用 `main()` 或 `main($argc, $argv)`；生产时业务、Plugins、实际依赖和生成代码共同交给 TypePHP 编译。各篇终端命令均从练习应用根目录运行。
 
@@ -63,7 +63,7 @@ Swoole 持有网络句柄与调度。`type-runtime` 的 `ExecutionScope`、`Dead
 
 当前主仓的 HTTP、TCP、UDP、MQTT 与 WebSocket 生产入口均固定使用 Swoole；角色根据目标构建能力选择 Swoole Process、Thread 或 Coroutine。完整协议矩阵、三库组合、无源码部署及各平台资源回收仍需按同一产物分别验收，单个 PHP 示例不能代替完整平台结果。
 
-最新平台结果统一见[平台与验收](platforms.md#通信结果如何理解)。历史版本有四平台默认矩阵结果；RC19 只把当前提交对应的真实产物和协议证据计入结论，Windows 与正式平台/profile 矩阵未重跑时不沿用历史通过状态。TCP/UDP/MQTT、WS/WSS 仍按协议和运行方式核对，单一协议或单一平台结果不代表完整组合均已通过。
+最新平台结果统一见[平台与验收](platforms.md#通信结果如何理解)。历史版本有四平台默认矩阵结果；RC20 只把当前提交对应的真实产物和协议证据计入结论，Windows 与正式平台/profile 矩阵未重跑时不沿用历史通过状态。TCP/UDP/MQTT、WS/WSS 仍按协议和运行方式核对，单一协议或单一平台结果不代表完整组合均已通过。
 
 ## 从示例到交付
 

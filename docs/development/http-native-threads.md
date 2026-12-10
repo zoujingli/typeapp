@@ -13,7 +13,7 @@
 | PSR 请求 | `SwooleServer` 原有转换、错误、发送、`HttpControl` 与 `ExecutionScope`。 | 原私有响应方法成为内部 `handleNative()`，经典和协程 HTTP 共用一份实现；每次响应完成前清理请求，不依赖 keep-alive 连接协程退出。 |
 | HTTP 连接额度 | 原生 `zclients` 连接表、Coroutine Channel 与 Socket 的 Event defer 关闭。 | 显式连接上限在 accept 前挂起；登记包含 TLS 握手，FD 关闭完成后再删除表项。没有另建连接表、调度器或扫描回收器。 |
 
-最初诊断固定在 Swoole 6.2.1 / `0f3bee2f0ed8704ce33a336e7feabb0115411dd7`：macOS 上两个 `reuse_port=true` 的原生服务均绑定成功，但三轮每轮 100 个请求全部进入后绑定线程，调换顺序仍跟随后绑定者。改用同一原生监听的线程副本后，共享唤醒存在 EAGAIN 竞争；适配将其并入既有重试分支。当前适配已迁至 `814049090dd9ba8000adc6cd09ad09dd3f0c9989` 开发快照，模块及平台状态见[构建输入](../../plugin/type-build/resources/swoole/README.md)。原始 TCP 共享监听和纯原生 HTTP 诊断保留原身份，不充当新版本 AOT 或 PSR 验收。
+最初诊断固定在 Swoole 6.2.1 / `0f3bee2f0ed8704ce33a336e7feabb0115411dd7`：macOS 上两个 `reuse_port=true` 的原生服务均绑定成功，但三轮每轮 100 个请求全部进入后绑定线程，调换顺序仍跟随后绑定者。改用同一原生监听的线程副本后，共享唤醒存在 EAGAIN 竞争；适配将其并入既有重试分支。当前适配已迁至官方 Swoole `v6.3.1` 提交 `16a1cec6f3f76f36af59e3d7c2bb0b2631a42a5c`，模块及平台状态见[构建输入](../../plugin/type-build/resources/swoole/README.md)。原始 TCP 共享监听和纯原生 HTTP 诊断保留原身份，不充当新版本 AOT 或 PSR 验收。
 
 原生 [Socket 传递](https://github.com/swoole/swoole-src/blob/0f3bee2f0ed8704ce33a336e7feabb0115411dd7/ext-src/swoole_thread.cc)及 [HTTP 接收和关闭](https://github.com/swoole/swoole-src/blob/0f3bee2f0ed8704ce33a336e7feabb0115411dd7/ext-src/swoole_http_server_coro.cc)仍由上游维护。Windows 的描述符复制存在不代表多 IOCP 共享监听已经成立；该组合等待真实目标验收，不能提前写成支持或不支持。
 
@@ -21,7 +21,7 @@
 
 `Type\Build\SwooleHttpSource::apply($directory)` 只接受独立解压的固定原文，并核对文件摘要与唯一替换位置。当前文件及原文摘要以[适配器](../../plugin/type-build/src/SwooleHttpSource.php)为准，内置模块的组合结果以[模块清单](../../plugin/type-build/resources/swoole/manifest.json)中的 `adapted-sources` 核对，不另维护历史摘要表。
 
-该适配与 `SwooleThreadSource` 保持独立入口，默认模块准备脚本显式组合两者，并为标准 stream hook 保留独立 TLS 兼容适配；UDP 来源已由固定官方源码覆盖，文件 AIO 候选不进入默认组合。监听传递的两项 TypeApp 私有能力是 `Thread::TYPEAPP_SOCKET_ARGUMENT_ABI=1` 与 `Coroutine\Http\Server::TYPEAPP_LISTENER_ABI=1`，不是官方 API；原 `NATIVE_ENTRY_ABI=2` 保持不变。自建模块后用显式模块和既有 `tools/configure-toolchain.php` 建立 SDK 视图，不覆盖原 SDK。
+该适配与 `SwooleThreadSource` 保持独立入口，默认模块准备脚本显式组合两者，并为标准 stream hook 保留独立 TLS 兼容适配；UDP 来源已由固定官方源码覆盖，文件 AIO 候选不进入默认组合。线程 Socket、HTTP listener 和连接准入适配只保留官方 API 尚未覆盖的边界，线程入口复用 Swoole 官方构造器和参数复制，不再依赖私有线程 ABI。自建模块后用显式模块和既有 `tools/configure-toolchain.php` 建立 SDK 视图，不覆盖原 SDK。
 
 `Server::fromSocket(Socket $socket, int $backlog=0)` 要求当前线程没有协程读写绑定的、打开且已绑定非零本地端口的 TCP/TCP6 Socket，backlog 为 0 到 INT_MAX。它直接调用上游 `Socket::listen()`，沿用 backlog 默认值并恢复复制后本地 Socket 的监听及 TLS 服务端标记。曾使用 `SO_ACCEPTCONN` 核对状态，但 macOS 的原生 getsockopt 返回 ENOPROTOOPT；该不可移植探针已撤回，失败原件保留。
 
@@ -61,9 +61,9 @@
 
 原生 Timer 每 20ms 更新进度并检查主控停止标记及请求清理；停止先撤销就绪、缩短在途请求截止，再调用原生 shutdown。已进入的响应沿原请求作用域完成，事件循环退出后核对原生错误与请求清理，再调用已有 `onWorkerStop` 同步关闭回调。子线程不能重复安装进程 hook，也不能在入口内注册角色级信号或自行释放主控句柄。
 
-`Type\Runtime\ThreadSupervisor` 独占角色主线程与事件循环，使用已有 `ProcessSignals` 接收停止，`CoroutineRuntime::startThread()` 创建有限组，原生 Timer 调用 `joinWithin(0)` 探测真正完成。每线程仅有一个原生 Map、固定四个标量键：主控写 `stop`，业务写 `ready/pulse/failed`；没有业务消息队列、另建线程池或调度器。线程句柄一直保留到 join 成功，部分启动失败也先停止并回收已经创建的线程。
+`Type\Runtime\ThreadSupervisor` 独占角色主线程与事件循环，使用已有 `ProcessSignals` 接收停止，`CoroutineRuntime::startThread()` 创建有限组，原生 Timer 通过官方 `isAlive()` 判断线程是否完成，并在完成后调用 `join()` 回收。每线程仅有一个原生 Map、固定四个标量键：主控写 `stop`，业务写 `ready/pulse/failed`；没有业务消息队列、另建线程池或调度器。线程句柄一直保留到 join 成功，部分启动失败也先停止并回收已经创建的线程。
 
-启动、事件循环进度和停止各有有限期限；任一线程意外退出或报告清理失败就停止整组，全部回收后报告原错误。停止期限包括 PHP 请求关闭及 C++ TLS 析构；仍不可回收时，编译的进程控制入口以退出码 `75` 终止该角色。Unix 使用 `_Exit`；Windows 使用 `TerminateProcess`，跳过可能等待阻塞线程的 DLL 退出通知。Windows 的 `ExitProcess` 在其他线程持锁时可能因 DLL 清理发生死锁，依据见[官方退出契约](https://learn.microsoft.com/en-us/windows/win32/api/processthreadsapi/nf-processthreadsapi-exitprocess)。没有自动重启；现有部署管理器决定进程恢复。主控不得执行业务 I/O；这不是硬实时保证，也不能覆盖主控本身阻塞或系统停止调度。
+启动、事件循环进度和停止各有有限期限；任一线程意外退出或报告清理失败就停止整组，全部回收后报告原错误。停止期限监督业务排空、PHP 请求关闭以及线程仍处于可观察运行状态的阶段；官方 `join()` 仍是阻塞式回收，无法为最终 C++ TLS 清理提供时限。超过可观察停止期限时，编译的进程控制入口以退出码 `75` 终止该角色。Unix 使用 `_Exit`；Windows 使用 `TerminateProcess`，跳过可能等待阻塞线程的 DLL 退出通知。Windows 的 `ExitProcess` 在其他线程持锁时可能因 DLL 清理发生死锁，依据见[官方退出契约](https://learn.microsoft.com/en-us/windows/win32/api/processthreadsapi/nf-processthreadsapi-exitprocess)。没有自动重启；现有部署管理器决定进程恢复。主控不得执行业务 I/O；这不是硬实时保证，也不能覆盖主控本身阻塞或系统停止调度。
 
 事件循环进度不证明其中每个异步 I/O 已完成，因此必须保留永久挂起保护。动态退役补位、完整应用/模板装配及各角色自己的操作截止仍须分别验证。测试中的控制文件仅连接外部驱动；生产控制状态不经文件轮询传递。
 

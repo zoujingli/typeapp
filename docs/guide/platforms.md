@@ -8,19 +8,19 @@
 
 ## 当前平台状态
 
-当前 RC19 候选代码基线为 `b485f0bbc8d7578749a1dce98d7586897f9e00fe`（tag `v1.0.0-rc.19`）。本地 macOS ARM64 已用 PHP 8.5.12 ZTS、TypePHP `c5599c5c`、PHPX 2.9.8、Swoole 6.3.0RC1 完成前端构建、全量 AOT、SQLite/MySQL/PostgreSQL 管理链路及真实 TLS MQTT 设备链路；本轮本地临时产物已清理，公开候选仍需按 CI 回执复核；可复核的源码和业务范围见[当前 Tenant 重构验收记录](https://github.com/zoujingli/typeapp/blob/main/docs/evidence/tenant-refactor-20261114.md)。
+当前 RC20 候选基线仍在工作区准备，尚未创建 `v1.0.0-rc.20` tag；最终代码提交以发布工作流回执为准。Swoole 已升级为官方 `v6.3.1`，其源码适配已完成重放，PHP 8.5.12 ZTS、TypePHP `c5599c5c`、PHPX 2.9.8 的新模块、完整 AOT 和三库运行矩阵仍须按本页范围重新验收；旧版本临时产物不作为新基线证据。可复核的源码和业务范围见[当前 Tenant 重构验收记录](https://github.com/zoujingli/typeapp/blob/main/docs/evidence/tenant-refactor-20261114.md)。
 
 | 平台 | 当前提交的实际结果 | 当前边界 |
 | --- | --- | --- |
 | macOS ARM64 | 前端类型检查/生产构建、AOT、静态单程序、SQLite/MySQL/PostgreSQL、无源码运行及真实 TLS MQTT 通过 | 已验证范围以验收记录列出的 profile 和场景为准 |
-| Linux x64 / ARM64 | 本轮 6 个静态 profile 已通过同一 tag 的单程序验收并进入 RC19 预发布附件 | 完整应用诊断和 macOS ARM64 附件仍待补齐，不能把 6 个 profile 扩展为完整九 profile 结论 |
+| Linux x64 / ARM64 | 本轮静态 profile 候选结果仍待同一 Release 工作流回执确认 | 完整应用诊断和 macOS ARM64 附件仍待补齐，不能把 6 个 profile 扩展为完整九 profile 结论 |
 | Windows x64 | 本机没有 Windows runner、PowerShell、PE SDK 和 Windows 数据库 | Windows SDK、PE 构建及三库应用链路未验证 |
 
-当前发布平台/profile 矩阵仍按本页和对应 Actions 回执核对；RC19 已创建为预发布 GitHub Release，当前公开 Linux x64 与 Linux ARM64 的 6 个 profile；macOS ARM64 三个附件仍待补齐。Windows 诊断失败不改变 Linux/macOS 候选范围；历史发布版的四平台记录继续保留在下方，不能作为当前提交的通过证据。
+当前发布平台/profile 矩阵仍按本页和对应 Actions 回执核对；RC20 尚未创建 GitHub Release，公开附件以最终回执为准。Windows 诊断失败不改变 Linux/macOS 候选范围；历史发布版的四平台记录继续保留在下方，不能作为当前提交的通过证据。
 
 ## 历史发布状态
 
-历史已公开版本为 [v1.0.0-rc.14](https://github.com/zoujingli/typeapp/releases/tag/v1.0.0-rc.14)；当前 RC19 已公开为预发布 Release，暂提供 Linux x64 与 Linux ARM64 的 6 个程序；macOS ARM64 三个程序尚未发布。同一源码已完成四平台完整验收，四个平台各提供 `sqlite`、`mysql`、`pgsql` 程序；12 个最终程序均完成对应数据库的隔离部署和公开下载摘要核验。跨仓分发、公开消费与 Release 流程见[版本发布](releases.md)。
+历史已公开版本为 [v1.0.0-rc.14](https://github.com/zoujingli/typeapp/releases/tag/v1.0.0-rc.14)；当前 RC20 尚未公开为预发布 Release；Linux x64、Linux ARM64 与 macOS ARM64 程序均以最终发布回执为准。同一源码已完成四平台完整验收，四个平台各提供 `sqlite`、`mysql`、`pgsql` 程序；12 个最终程序均完成对应数据库的隔离部署和公开下载摘要核验。跨仓分发、公开消费与 Release 流程见[版本发布](releases.md)。
 
 以下记录 2026-11-07 历史工作流实际使用的源码身份：
 
@@ -68,15 +68,15 @@ HTTP、TCP、UDP、MQTT、WebSocket 的教程和接口平级，验收按协议�
 
 ## SDK 与执行方式
 
-开发环境需要 PHP `>=8.4 <8.6`、Composer、Swoole `>=6.2 <7` 和所选 PDO 驱动；原生构建还需要匹配目标 OS/架构的 PHP ZTS/embed SDK、PHPX 和编译工具。Linux/macOS 使用对应原生工具链，Windows x64 使用匹配的 ZTS SDK 与 MSVC；准备入口见 GitHub 上的[原生命令与 SDK](https://github.com/zoujingli/typeapp/blob/main/docs/development/native-command.md)。
+开发环境需要 PHP `>=8.4 <8.6`、Composer、Swoole `>=6.3.1 <7` 和所选 PDO 驱动；原生构建还需要匹配目标 OS/架构的 PHP ZTS/embed SDK、PHPX 和编译工具。Linux/macOS 使用对应原生工具链，Windows x64 使用匹配的 ZTS SDK 与 MSVC；准备入口见 GitHub 上的[原生命令与 SDK](https://github.com/zoujingli/typeapp/blob/main/docs/development/native-command.md)。
 
-当前源码的原生构建基线为 PHP 8.5.12 ZTS、TypePHP `v0.10.1` 提交 c5599c5c、PHPX 2.9.8，准确引用以项目的工具链锁和 Composer 锁文件为准。Swoole 固定为 `81404909` 开发快照，运行时报告 `6.3.0RC1`，不是正式 6.3.0。官方稳定版已到 6.2.6，6.3.0-rc2 仍为预发布版本，当前快照待完成适配重放、模块重建和原生矩阵后再同步；源码、构建开关、模块摘要和官方内置库配置分别记录。模块升级状态见[构建输入](https://github.com/zoujingli/typeapp/blob/main/plugin/type-build/resources/swoole/README.md)。CLI 加载成功还需要对应 embed 环境验证，不能只复制一个扩展文件就认定 ABI 匹配。
+当前源码的原生构建基线为 PHP 8.5.12 ZTS、TypePHP `v0.10.1` 提交 c5599c5c、PHPX 2.9.8、Swoole `v6.3.1` 提交 `16a1cec6f3f76f36af59e3d7c2bb0b2631a42a5c`，准确引用以项目的工具链锁和 Composer 锁文件为准。源码、构建开关、模块摘要和官方内置库配置分别记录。模块升级状态见[构建输入](https://github.com/zoujingli/typeapp/blob/main/plugin/type-build/resources/swoole/README.md)。CLI 加载成功还需要对应 embed 环境验证，不能只复制一个扩展文件就认定 ABI 匹配。
 
 此前 0.9.5 / 2.9.4 的早期 macOS ARM64 完整应用、三库和独立线程结果见[工具链升级验收](https://github.com/zoujingli/typeapp/blob/main/docs/evidence/typephp-upgrade-0.9.5.md)。较早的双端物联架构候选 `3818a30` 已有 11 个平台/profile 组合的静态工作流成功，但其 Windows PostgreSQL 复验在测试备库启动时发生文件访问拒绝；该候选的完整矩阵未结项，不代表当前 `main` 的平台状态。Linux x64 SQLite 候选已更新到只读 Demo；逐项结果见[开发候选与现场记录](https://github.com/zoujingli/typeapp/blob/main/docs/evidence/iot-redesign-20261024.md)，不改变上表 RC14 的公开发布范围。
 
 上表记录 RC14 的功能验收结果；模块重建、十二组合程序及性能对照的准确身份见[历史升级验收](https://github.com/zoujingli/typeapp/blob/main/docs/evidence/typephp-upgrade-0.9.4.md)。新旧版本性能比较仅按实际测量的平台、源码和负载成立，不能扩展为所有平台的性能结论。
 
-构建组件另外携带四平台 Swoole 共享模块，供开发及共享库回归使用；具体 ABI、系统依赖和选择规则见[内置 Swoole](plugins/type-build.md#内置-swoole-与运行依赖)。新版模块已在四个平台重建并完成加载与 PDO hook 检查；独立消费及完整应用结果以升级记录为准。生产单程序使用静态 SDK 中的归档，不将这些 `.so` / `.dll` 嵌入后释放。
+构建组件另外携带各平台 Swoole 共享模块，供开发及共享库回归使用；具体 ABI、系统依赖和选择规则见[内置 Swoole](plugins/type-build.md#内置-swoole-与运行依赖)。v6.3.1 模块需要按新的源码身份重建并完成加载、PDO hook、AOT 和无源码运行检查后，才能计入当前发布矩阵。生产单程序使用静态 SDK 中的归档，不将这些 `.so` / `.dll` 嵌入后释放。
 
 不同服务入口具有各自的执行方式，不能把某一入口的限制套用到整个框架：
 
@@ -91,7 +91,7 @@ Windows 主应用与模板在 RC14 已通过新版运行库的 HTTP、正常停�
 
 进程不可用时采用官方线程或协程是框架要求；HTTP 已按平台选择入口，其他角色仍需逐项接入和验证。经典 Server/Process、线程和协程的实际业务按所选构建分别核验，上游提供某项能力不能替代应用验收。
 
-当前已编译线程入口还依赖受控的 PHPX 与 Swoole 接入。Linux ARM64 实测中，官方 Swoole 6.2.2 启用 Thread 后并不提供 TypeApp 当前要求的 `startNative` 和 `NATIVE_ENTRY_ABI=2`；这些是项目编译适配标识，不是官方标准 API。普通 Thread 可用不等于已编译业务线程可用。需要让固定上游版本、必要适配和 SDK 构建流程一致，再完成生命周期与全量 AOT 验收。
+当前已编译线程入口直接复用官方 Swoole Thread 构造器、生命周期方法和参数复制能力。线程模块、PHPX、SDK 和完整 AOT 必须保持同一固定身份，并在目标平台完成生命周期、线程内协程和无源码运行验收；普通 Thread 可用不等于已编译业务线程矩阵已通过。
 
 ## 完整交付条件
 

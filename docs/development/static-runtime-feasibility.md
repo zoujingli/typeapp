@@ -51,7 +51,7 @@ Linux 与 macOS 有可复用的上游静态构建机制，适合继续做原生�
 新入口还存在以下接入缺口：
 
 - `php-builder` 公开配置只有 `zts` 与 `extensions`。Swoole 的线程、PDO 钩子和受控原生入口需要保留本仓实际开关及补丁；声明 `extensions: [swoole]` 本身不足以表达这些能力。[S2][S8][S9]
-- `PhpBuilderSource` 为未随 PHP 提供的扩展调用 `PeclExtensionSource`；后者读取 PECL `stable.txt`，按当时稳定版下载。该默认行为不能替代本仓固定 Swoole 源码提交、归档摘要和 `startNative` 适配的身份。[S2][S9]
+- `PhpBuilderSource` 为未随 PHP 提供的扩展调用 `PeclExtensionSource`；后者读取 PECL `stable.txt`，按当时稳定版下载。该默认行为不能替代本仓固定 Swoole 6.3.1 源码提交、归档摘要和适配身份。[S2][S9]
 - 普通 embed 链接仍按名称选择 `gmp`、`gmpxx`、`mpfr`，并加入 PHP Makefile 的 `EXTRA_LIBS`。扩展已内置、存在 `libphp.a`，都不等于这些库已经静态。[S1][S3]
 - 本仓 `RuntimeProfile`、`BuildPlatform`、原生库指纹和发布校验目前以共享 embed／共享库闭包为基础；静态 SDK 接入时须同时更新探针与身份校验，不能只改变最后一次链接命令。[S9]
 
@@ -59,7 +59,7 @@ Linux 与 macOS 有可复用的上游静态构建机制，适合继续做原生�
 
 固定 Swoole 源码的 `config.m4` 使用 PHP 的扩展构建机制，可在 PHP 源码树中作为内置扩展；Windows `config.w32` 也把共享状态传给官方 `EXTENSION()`。`ext-src/php_swoole_private.h` 明确要求 `SW_THREAD` 配合 ZTS，并拒绝 ZTS 配合 `SW_USE_THREAD_CONTEXT`。`--enable-swoole-thread` 与 `--enable-thread-context` 不是可以互换的两个选项。[S8]
 
-本仓应用还要求受控 `Swoole\Thread::startNative`、ABI 2 和 `swoole.enable_fiber_mock`，并依赖已经适配的 PHPX 线程 SDK。将 Swoole 编为静态时仍须保证 curl、sockets、PDO 与驱动的模块初始化顺序、请求生命周期和线程局部状态；“能链接”不能替代线程与真实 I/O 验证。[S9]
+本仓应用还要求 Swoole 6.3.1 的官方 Thread API 和 `swoole.enable_fiber_mock`，并依赖已经适配的 PHPX 线程 SDK。将 Swoole 编为静态时仍须保证 curl、sockets、PDO 与驱动的模块初始化顺序、请求生命周期和线程局部状态；“能链接”不能替代线程与真实 I/O 验证。[S9]
 
 PR #16 可以提供 Swoole 目标生成、按能力选择开关和注册 `swoole_module_entry` 的参考，但不满足完整目标：其 `SwooleStaticModule::sharedModuleLinkTokens()` 继续链接共享模块；注册器通过官方 `php_load_extension()` 加载 sockets／PDO／curl；PHPX 与 libphp 仍按原有共享运行库携带。Windows 缺少预生成 `.obj` 清单时直接拒绝。PR 正文也明确单文件交付尚未完成。[S10]
 

@@ -66,7 +66,7 @@ flowchart TB
 }
 ```
 
-每个程序只链接自己的 pdo_* 驱动；`alerts`、`exports` 会闭包启用 `queue`，`queue` 和 `scheduler` 会闭包启用 `redis`。因此物联中心默认 profile 会包含 phpredis；自定义 profile 关闭这些能力时，清单会记录 `rejected-capabilities`，运行到关闭能力会返回 `feature_unavailable`。未知 profile、数据库配置不匹配或关闭能力都会在构建/启动边界返回稳定错误。RC19 发布门禁逐项验证 Linux x64、Linux ARM64、macOS ARM64 × 三 profile；Windows 只保留诊断，实际版本与结果见[平台与验收](../platforms.md)。
+每个程序只链接自己的 pdo_* 驱动；`alerts`、`exports` 会闭包启用 `queue`，`queue` 和 `scheduler` 会闭包启用 `redis`。因此物联中心默认 profile 会包含 phpredis；自定义 profile 关闭这些能力时，清单会记录 `rejected-capabilities`，运行到关闭能力会返回 `feature_unavailable`。未知 profile、数据库配置不匹配或关闭能力都会在构建/启动边界返回稳定错误。RC20 发布门禁逐项验证 Linux x64、Linux ARM64、macOS ARM64 × 三 profile；Windows 只保留诊断，实际版本与结果见[平台与验收](../platforms.md)。
 
 候选清单中的 `size-breakdown` 读取最终封存文件的真实区段：`total` 与下载字节数一致，`code` 是可执行区段，`data` 是其余字节，`frontend` 是内嵌 `web/` 原文字节，`native` 是静态归档输入大小。后两者不能与 code/data 重复相加。Linux 不保留调试或非必要符号区段，Windows 不保留 PDB 调试目录，macOS 执行 `strip -x` 后保留必需外部符号。体积增长门禁及测量边界见[构建身份](https://github.com/zoujingli/typeapp/blob/main/docs/development/build-identity.md)。
 
@@ -85,10 +85,10 @@ flowchart TB
 ```bash
 composer config minimum-stability RC
 composer config prefer-stable true
-composer require --dev zoujingli/type-build:1.0.0-rc.19
+composer require --dev zoujingli/type-build:1.0.0-rc.20
 ```
 
-这组命令对应 RC19；请先在[版本说明](../releases.md)确认公开状态，再安装同批组件并提交 `composer.lock`。当前接口以本页和所用 tag 的包 README 为准；RC14 应用继续使用原版本文档，不能混用新接口。
+这组命令对应 RC20；请先在[版本说明](../releases.md)确认公开状态，再安装同批组件并提交 `composer.lock`。当前接口以本页和所用 tag 的包 README 为准；RC14 应用继续使用原版本文档，不能混用新接口。
 
 ## 最小使用示例
 
@@ -158,11 +158,11 @@ php vendor/bin/type --inspect build/type-example
 
 ## 内置 Swoole 与运行依赖
 
-`type-build` 的 Composer 分发内容包含已构建平台的 Swoole 共享模块、清单和原始许可证。当前源码固定 6.3 开发快照 `81404909`（运行时字符串 `6.3.0RC1`），不标为正式 6.3.0。官方稳定版为 6.2.6，6.3.0-rc2 仍为预发布版本；同步 RC2 前须完成项目适配、模块重建和原生矩阵验收。主仓位置是 `plugin/type-build/resources/swoole/`，独立应用通常安装在 `vendor/zoujingli/type-build/resources/swoole/`；构建组件按自身安装位置查找，不依赖应用根目录或当前工作目录。应用无需复制主仓目录，也无需增加 `resources` 声明；根目录 `build/` 继续只保存不入仓的生成产物。
+`type-build` 的 Composer 分发内容包含已构建平台的 Swoole 共享模块、清单和原始许可证。当前源码固定官方 Swoole `v6.3.1`，提交 `16a1cec6f3f76f36af59e3d7c2bb0b2631a42a5c`。各平台模块必须使用同一源码身份重建并更新清单后才可复用。主仓位置是 `plugin/type-build/resources/swoole/`，独立应用通常安装在 `vendor/zoujingli/type-build/resources/swoole/`；构建组件按自身安装位置查找，不依赖应用根目录或当前工作目录。应用无需复制主仓目录，也无需增加 `resources` 声明；根目录 `build/` 继续只保存不入仓的生成产物。
 
 公共 `type-build` 开发分支已包含上述资源，并完成独立安装与字节核对。应用提交 `composer.lock` 固定实际版本；旧锁文件指向不含清单的分发版本时，须先受控更新再使用默认内置模块。
 
-本轮源码升级及逐平台模块状态见[构建输入](https://github.com/zoujingli/typeapp/blob/main/plugin/type-build/resources/swoole/README.md)；上述历史公开消费不代表 RC19 候选模块已完成所有目标平台重建或公开分发。
+本轮源码升级及逐平台模块状态见[构建输入](https://github.com/zoujingli/typeapp/blob/main/plugin/type-build/resources/swoole/README.md)；上述历史公开消费不代表 RC20 候选模块已完成所有目标平台重建或公开分发。
 
 预编译模块固定使用 **PHP 8.5.12、ZTS、非 debug、64 位 ABI**。当前主仓源码工具链为 TypePHP `v0.10.1`、PHPX 2.9.8，准确版本以应用的工具链锁和 Composer 锁文件为准。源码升级进度与已公开 Release 分开记录，见[当前平台状态](../platforms.md#当前平台状态)。
 
@@ -170,7 +170,7 @@ php vendor/bin/type --inspect build/type-example
 | --- | --- |
 | `linux-x64/php-8.5.10-zts/swoole.so` | Linux x86-64，Debian 12 / glibc 2.36 构建基线 |
 | `linux-arm64/php-8.5.10-zts/swoole.so` | Linux ARM64，Debian 12 / glibc 2.36 构建基线 |
-| `macos-arm64/php-8.5.10-zts/swoole.so` | macOS ARM64，部署目标 15.0；新版模块加载与 PDO hook 已验收，完整应用范围见升级记录 |
+| `macos-arm64/php-8.5.10-zts/swoole.so` | macOS ARM64，部署目标 15.0；历史模块身份保留在清单，v6.3.1 模块须重建后复验 |
 | `windows-x64/php-8.5.10-zts/php_swoole.dll` | Windows x64，PHP 官方 VS17 ZTS ABI |
 
 Linux 模块不适用于 Alpine/musl；NTS、其他 PHP 版本、macOS Intel 和 Windows ARM64 未提供内置文件。当前基线保留项目的编译线程与 HTTP 适配，UDP 来源和显式严格 TLS 校验复用官方实现，标准 stream hook 仍需最小 TLS 兼容适配，普通官方 Thread 可用不代表满足项目的编译入口 ABI。
