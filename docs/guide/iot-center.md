@@ -4,6 +4,8 @@
 
 开发阶段已在 macOS ARM64 完成 SQLite 全量 AOT 和两次无源码部署。该程序验证了 Tenant 安装、RBAC、模拟交接、MQTT 模拟观察和真实 HTTP 隔离。真实 TLS MQTT、其他数据库及逐页 CRUD 的本版结果按[平台与验收](platforms.md)和[发布回执](releases.md)核对。
 
+想先看看物联中心的操作界面，可以访问[在线演示](https://demo.iots.top)。演示站独立部署，按页面提示选择演示身份并登录。
+
 ## 职责与身份
 
 | 模块 | 管理范围 | 授权范围 |
