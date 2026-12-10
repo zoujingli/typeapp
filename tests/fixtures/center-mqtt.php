@@ -28,6 +28,19 @@ function verifyCenterMqtt(array $command, array $environment, string $work, Clos
     $topics = $registered['credential']['topics'];
     $grantPath = $prefix . '/applications/' . $app['application']['id'] . '/devices/' . $device['id'];
     $grant = $request('POST', $grantPath, ['version' => 0, 'ownership_id' => $device['ownership_id'], 'receive' => true, 'send' => true, 'subscribe' => true], $owner)['data']['grant'];
+    // 旧连接断开后，持久撤权仍可能在 Broker 中执行；只有公开发布状态生效才允许复用同一 Client ID。
+    $waitPublication = static function () use ($request, $prefix, $app, $owner): array {
+        $until = microtime(true) + 20;
+        $publication = [];
+        do {
+            $publication = $request('GET', $prefix . '/applications/' . $app['application']['id'], [], $owner)['data']['application']['publication'];
+            if (($publication['status'] ?? '') === 'effective') {
+                return $publication;
+            }
+            usleep(100000);
+        } while (microtime(true) < $until);
+        throw new RuntimeException('应用通信授权撤权未完成：' . json_encode($publication, JSON_THROW_ON_ERROR));
+    };
     $client = static fn (array $identity, ?int $endpoint = null): Client => new Client('127.0.0.1', $endpoint ?? $port, $identity['client_id'], $identity['username'], $identity['password'], $ca);
     $node = new Process([...$command, 'center:mqtt'], $work, $environment);
     $peer = null;
@@ -83,6 +96,7 @@ function verifyCenterMqtt(array $command, array $environment, string $work, Clos
             $request('POST', $grantPath, ['ownership_id' => $device['ownership_id'], 'version' => $grant['version'],
                 'receive' => false, 'send' => false, 'subscribe' => false], $owner);
             expectCenterDisconnect($reader);
+            $waitPublication();
             $fresh = $client($app['credential']);
             try {
                 $fresh->connect(false);
