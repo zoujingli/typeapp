@@ -10,10 +10,11 @@ require __DIR__ . '/../plugin/type-build/src/SwooleThreadSource.php';
 
 $module = $argv[1] ?? '';
 if ($argc !== 2 || !is_file($module) || is_link($module) || PHP_VERSION !== '8.5.12' || !PHP_ZTS || PHP_DEBUG || PHP_INT_SIZE !== 8
-    || !extension_loaded('swoole') || swoole_version() !== '6.3.0RC1'
-    || Thread::NATIVE_ENTRY_ABI !== 2 || !method_exists(Thread::class, 'startNative')
+    || !extension_loaded('swoole') || version_compare(swoole_version(), '6.3.1', '<')
+    || !method_exists(Thread::class, 'isAlive') || !method_exists(Thread::class, 'join')
+    || !method_exists(Thread::class, 'getResult') || !method_exists(Thread::class, 'getExitStatus')
     || !defined('SWOOLE_HOOK_PDO_PGSQL') || !defined('SWOOLE_HOOK_PDO_SQLITE')) {
-    throw new RuntimeException('Swoole 模块、PHP ABI 或原生入口不符合固定契约');
+    throw new RuntimeException('Swoole 模块、PHP ABI 或官方 Thread API 不符合固定契约');
 }
 $sqlite = false;
 $pgsql = false;
@@ -34,6 +35,7 @@ if (!$sqlite || !$pgsql) {
 }
 echo json_encode(['status' => 'passed', 'php' => PHP_VERSION, 'zts' => (bool)PHP_ZTS,
     'swoole' => swoole_version(), 'source' => SwooleThreadSource::REFERENCE,
-    'platform' => PHP_OS_FAMILY, 'architecture' => php_uname('m'), 'native_entry_abi' => Thread::NATIVE_ENTRY_ABI,
+    'platform' => PHP_OS_FAMILY, 'architecture' => php_uname('m'),
+    'thread_api' => ['isAlive', 'join', 'getResult', 'getExitStatus'],
     'coroutine_and_sqlite' => $sqlite, 'pgsql_connection_failure' => $pgsql,
     'sha256' => hash_file('sha256', $module), 'bytes' => filesize($module)], JSON_PRETTY_PRINT | JSON_THROW_ON_ERROR) . "\n";

@@ -345,18 +345,18 @@ function threadScopeDenied(object $target): void
     $denied = [];
     $method = 'nested';
     try {
-        $target->$method(1);
+        $target->{$method}(1);
     } catch (Error $privateMethodFailure) {
         $denied[] = 'private-method';
     }
     $property = 'secret';
     try {
-        $unused = $target->$property;
+        $unused = $target->{$property};
     } catch (Error $privatePropertyFailure) {
         $denied[] = 'private-property';
     }
     try {
-        $nullsafe = $target?->$property;
+        $nullsafe = $target?->{$property};
     } catch (Error $nullsafePropertyFailure) {
         $denied[] = 'nullsafe-private-property';
     }
@@ -367,19 +367,19 @@ function threadScopeDenied(object $target): void
     }
     $items = 'items';
     try {
-        $target->$items[0] = 'forbidden';
+        $target->{$items}[0] = 'forbidden';
     } catch (Error $privateArrayWriteFailure) {
         $denied[] = 'private-array-write';
     }
     $readonly = 'identity';
     try {
-        $target->$readonly = 'forbidden';
+        $target->{$readonly} = 'forbidden';
     } catch (Error $readonlyFailure) {
         $denied[] = 'readonly-write';
     }
     $privateSet = 'owned';
     try {
-        $target->$privateSet = 'forbidden';
+        $target->{$privateSet} = 'forbidden';
     } catch (Error $privateSetFailure) {
         $denied[] = 'private-set-write';
     }
@@ -405,7 +405,7 @@ final class ThreadFailureCleanup
 /** 关闭回调仍需读取编译类常量；可选异常由线程宿主报告退出状态。 */
 function threadShutdownProbe(string $path, string $failure): void
 {
-    ThreadProbe::check(THREAD_TEXT === 'thread-string' && ThreadProbe::OWN === ['child' => 19], 'shutdown 前编译状态已清理');
+    ThreadProbe::check(THREAD_TEXT === 'thread-string' && ['child' => 19] === ThreadProbe::OWN, 'shutdown 前编译状态已清理');
     file_put_contents($path, "shutdown\n", FILE_APPEND | LOCK_EX);
     if ($failure === 'bailout') {
         swoole_implicit_fn('bailout', 95);
@@ -496,9 +496,9 @@ final class ThreadProbe extends ThreadParent
         self::writeSnapshot($mutable);
         self::check($mutable->defaults === ['exchange' => ['state' => 'sent', 'responses' => 2]], '动态属性间接写入没有更新原对象');
         self::check($before === ['instance' => 23], '属性写入污染了既有数组副本');
-        self::check(THREAD_GLOBAL === ['value' => 'global', 'nested' => [3, 5]], '全局数组常量被污染');
+        self::check(['value' => 'global', 'nested' => [3, 5]] === THREAD_GLOBAL, '全局数组常量被污染');
         self::check(THREAD_TEXT === 'thread-string', '全局字符串常量被污染');
-        self::check(self::DATA === ['parent' => [13, 17]] && self::OWN === ['child' => 19], '编译类常量被污染');
+        self::check(['parent' => [13, 17]] === self::DATA && ['child' => 19] === self::OWN, '编译类常量被污染');
         self::check(constant('ThreadProbe::DATA') === self::DATA, 'Zend 继承常量表被污染');
         self::check(constant('ThreadProbe::OWN') === self::OWN, 'Zend 自有常量表被污染');
         self::check(constant('ThreadProbe::CONTRACT') === ['interface' => 11], '接口常量表被污染');

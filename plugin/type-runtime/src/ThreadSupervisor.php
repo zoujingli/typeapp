@@ -38,7 +38,7 @@ final class ThreadSupervisor
 
     private string $state = 'new';
 
-    /** 各期限单位为秒；停止期限涵盖业务排空、PHP 请求关闭及最终 C++ TLS 析构。 */
+    /** 各期限单位为秒；停止期限监督可观察的业务排空和请求关闭阶段。 */
     public function __construct(
         private int $maximumThreads,
         private float $startupSeconds = 10.0,
@@ -63,7 +63,7 @@ final class ThreadSupervisor
      * 调用方独占主线程的事件循环，不能在协程、业务线程或已有其他线程的进程中调用。
      * Socket 仍由调用方拥有；各业务入口负责关闭自己的副本，不传递业务 PHP 对象。
      * 收到停止后不再创建后续槽位；启动失败也先收尾已启动线程，再抛出原错误。
-     * 无法在停止期限内回收时以退出码 75 原生终止角色进程，由既有部署管理器决定重启。
+     * 超过可观察停止期限且无法继续回收时以退出码 75 原生终止角色进程，由既有部署管理器决定重启。
      * @param list<string> $payloads 按槽位复制的启动数据，单项上限沿用 startThread
      * @return array<int, int> 实际启动槽位的退出码，仅在正常停止且全部回收后返回
      * @throws TaskException 能力不足、入口意外退出或线程进度超时；所有可回收句柄已 join
@@ -77,10 +77,9 @@ final class ThreadSupervisor
             || Thread::activeCount() !== 1 || Coroutine::getCid() >= 0) {
             throw new TaskException('thread_supervisor_owner', '线程监督需要独占角色主线程并且只能运行一次');
         }
-        if (!defined('Swoole\Thread::TYPEAPP_JOIN_ABI') || constant('Swoole\Thread::TYPEAPP_JOIN_ABI') !== 1
-            || !defined('Swoole\Thread::TYPEAPP_CONTROL_ARGUMENT_ABI') || constant('Swoole\Thread::TYPEAPP_CONTROL_ARGUMENT_ABI') !== 1
+        if (!method_exists(Thread::class, 'isAlive') || !method_exists(Thread::class, 'join')
             || !function_exists('type_runtime_native_control_fail_stop') || php_sapi_name() !== 'embed') {
-            throw new TaskException('thread_supervisor_unavailable', '线程监督需要编译运行时、原生控制状态与有截止的完成等待');
+            throw new TaskException('thread_supervisor_unavailable', '线程监督需要编译运行时与官方 Thread 生命周期接口');
         }
         if (!array_is_list($payloads) || count($payloads) < 1 || count($payloads) > $this->maximumThreads) {
             throw new \InvalidArgumentException('启动数据必须是容量范围内的非空列表');
@@ -190,7 +189,8 @@ final class ThreadSupervisor
         $now = hrtime(true);
         foreach ($this->threads as $slot => $record) {
             $thread = $record['thread'];
-            if ($thread->joinWithin(0)) {
+            if (!$thread->isAlive()) {
+                $thread->join();
                 $exit = $thread->getExitStatus();
                 $this->exits[$slot] = $exit;
                 unset($this->threads[$slot]);

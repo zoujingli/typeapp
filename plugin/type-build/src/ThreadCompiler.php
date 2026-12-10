@@ -25,13 +25,19 @@ final class ThreadCompiler
             }
             $literal = var_export($id, true);
             $checks[] = '$entry === ' . $literal;
-            $calls[] = '    if ($entry === ' . $literal . ') { return \\' . $call . '($payload); }';
+            $calls[] = '    if ($entry === ' . $literal . ") {\n"
+                . '        $result = \\' . $call . "(\$payload);\n"
+                . "        if (!is_int(\$result) || \$result < 0 || \$result > 255) {\n"
+                . "            throw new \\InvalidArgumentException('编译线程入口必须返回 0–255 的退出码');\n"
+                . "        }\n"
+                . "        exit(\$result);\n"
+                . '    }';
         }
         return "<?php\n\ndeclare(strict_types=1);\n\n"
             . "/** @internal 构建期登记的线程入口查询，不解析运行时 callable。 */\n"
             . "function type_app_compiled_thread_has_entry(string \$entry): bool\n{\n    return " . implode(' || ', $checks) . ";\n}\n\n"
-            . "/** @internal Swoole 在新线程中调用此已编译函数；返回角色退出码。 */\n"
-            . "function type_app_compiled_thread_run(string \$message): int\n{\n"
+            . "/** @internal Swoole 在新线程中调用此已编译函数；用官方 exit() 语义提交角色退出码。 */\n"
+            . "function type_app_compiled_thread_run(string \$message, ?\\Swoole\\Coroutine\\Socket \$socket = null, ?\\Swoole\\Thread\\Map \$control = null): int\n{\n"
             . "    \$data = \\Type\\Runtime\\CoroutineRuntime::enterThread(\$message);\n"
             . "    \$entry = \$data[0];\n    \$payload = \$data[1];\n"
             . implode("\n", $calls) . "\n    throw new \\InvalidArgumentException('编译线程入口未登记');\n}\n";

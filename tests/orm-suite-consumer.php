@@ -114,8 +114,8 @@ function ormSwooleReport(array $runtime, array $static): array
     $runtimeNames = array_map('strtolower', $runtime);
     $staticNames = array_map('strtolower', $static);
     $version = phpversion('swoole');
-    expect(extension_loaded('swoole') && is_string($version) && version_compare($version, '6.2', '>=')
-        && version_compare($version, '7.0', '<'), 'Swoole 版本必须满足 >=6.2 <7');
+    expect(extension_loaded('swoole') && is_string($version) && version_compare($version, '6.3.1', '>=')
+        && version_compare($version, '7.0', '<'), 'Swoole 版本必须满足 >=6.3.1 <7');
     return ['loaded' => true, 'version' => $version,
         'loading' => in_array('swoole', $staticNames, true) ? 'static' : (in_array('swoole', $runtimeNames, true) ? 'dynamic' : 'missing')];
 }
@@ -435,7 +435,7 @@ try {
     if ($native) {
         $nativeVersion = $nativeBuildReport['runtime-profile']['extensions']['swoole'] ?? null;
         expect(
-            is_string($nativeVersion) && version_compare($nativeVersion, '6.2', '>=') && version_compare($nativeVersion, '7', '<'),
+            is_string($nativeVersion) && version_compare($nativeVersion, '6.3.1', '>=') && version_compare($nativeVersion, '7', '<'),
             '原生构建报告缺少有效 Swoole 版本'
         );
         $nativeStaticNames = array_map('strtolower', $nativeStaticExtensions);

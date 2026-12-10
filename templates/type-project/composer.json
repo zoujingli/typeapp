@@ -4,20 +4,20 @@
     "type": "project",
     "license": "Apache-2.0",
     "require": {
-        "ext-swoole": ">=6.2 <7",
+        "ext-swoole": ">=6.3.1 <7",
         "php": ">=8.4 <8.6",
-        "zoujingli/type-core": "1.0.0-rc.19",
-        "zoujingli/type-log": "1.0.0-rc.19",
-        "zoujingli/type-orm": "1.0.0-rc.19",
-        "zoujingli/type-orm-sqlite": "1.0.0-rc.19",
-        "zoujingli/type-runtime": "1.0.0-rc.19",
-        "zoujingli/type-validate": "1.0.0-rc.19"
+        "zoujingli/type-core": "1.0.0-rc.20",
+        "zoujingli/type-log": "1.0.0-rc.20",
+        "zoujingli/type-orm": "1.0.0-rc.20",
+        "zoujingli/type-orm-sqlite": "1.0.0-rc.20",
+        "zoujingli/type-runtime": "1.0.0-rc.20",
+        "zoujingli/type-validate": "1.0.0-rc.20"
     },
     "require-dev": {
         "swoole/phpx": "2.9.8",
-        "swoole/typephp": "dev-master#c5599c5c9e8597e7124dd79db94739cabe39c526",
-        "zoujingli/type-build": "1.0.0-rc.19",
-        "zoujingli/type-testing": "1.0.0-rc.19"
+        "swoole/typephp": "v0.10.1",
+        "zoujingli/type-build": "1.0.0-rc.20",
+        "zoujingli/type-testing": "1.0.0-rc.20"
     },
     "autoload": {
         "psr-4": {

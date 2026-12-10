@@ -514,12 +514,12 @@ final class NativeBuilder
             }
             $available = $environment->run(
                 [PHP_BINARY, ...$threadCompilerArguments, '-r',
-                    'echo PHP_ZTS && class_exists("Swoole\\\Thread", false) && method_exists("Swoole\\\Thread", "startNative") && defined("Swoole\\\Thread::NATIVE_ENTRY_ABI") && constant("Swoole\\\Thread::NATIVE_ENTRY_ABI") === 2 && filter_var(ini_get("swoole.enable_fiber_mock"), FILTER_VALIDATE_BOOL) ? "ready" : "missing";'],
+                    'echo PHP_ZTS && class_exists("Swoole\\\Thread", false) && method_exists("Swoole\\\Thread", "getArguments") && method_exists("Swoole\\\Thread", "isAlive") && method_exists("Swoole\\\Thread", "getResult") && method_exists("Swoole\\\Thread", "getExitStatus") && method_exists("Swoole\\\Thread", "join") && filter_var(ini_get("swoole.enable_fiber_mock"), FILTER_VALIDATE_BOOL) ? "ready" : "missing";'],
                 $root,
                 $compilerEnvironment
             );
             if ($available !== 'ready') {
-                throw new \RuntimeException('线程应用需要启用 ZTS Thread 和 startNative 的受控 Swoole 模块');
+                throw new \RuntimeException('线程应用需要启用 ZTS Thread 和官方内部入口、结果及生命周期接口');
             }
         }
         $toolPackages = $this->productionPackages(['require' => ['zoujingli/type-build' => '*']], $packages);

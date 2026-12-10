@@ -10,7 +10,7 @@
     "zoujingli/type-runtime": "~1.0.0@dev",
     "nikic/php-parser": "^5.8",
     "swoole/phpx": "2.9.8",
-    "swoole/typephp": "dev-master"
+    "swoole/typephp": "v0.10.1"
   },
   "autoload": {
     "files": [

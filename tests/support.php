@@ -25,17 +25,18 @@ function testToolchainVersion(string $component): string
     return $version;
 }
 
-/** 独立消费者使用构建组件清单中的 Swoole 运行时版本，避免验证入口继续固定历史版本。 */
+/** 独立消费者使用根 Composer 的 Swoole 最低版本，避免验证入口继续固定历史版本。 */
 function testSwooleVersion(): string
 {
-    static $version = null;
+    static $version;
     if ($version === null) {
-        $manifest = dirname(__DIR__) . '/plugin/type-build/resources/swoole/manifest.json';
-        $data = json_decode((string)file_get_contents($manifest), true, 32, JSON_THROW_ON_ERROR);
-        if (!is_string($data['swoole'] ?? null) || $data['swoole'] === '') {
-            throw new RuntimeException('测试需要有效的内置 Swoole 版本');
+        $composer = json_decode((string)file_get_contents(dirname(__DIR__) . '/composer.json'), true, 32, JSON_THROW_ON_ERROR);
+        $constraint = $composer['require']['ext-swoole'] ?? null;
+        if (!is_string($constraint)
+            || preg_match('/>=\s*([0-9]+(?:\.[0-9]+){1,2})/', $constraint, $matches) !== 1) {
+            throw new RuntimeException('测试需要有效的 Composer Swoole 版本约束');
         }
-        $version = $data['swoole'];
+        $version = $matches[1];
     }
     return $version;
 }

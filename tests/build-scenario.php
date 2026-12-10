@@ -67,7 +67,7 @@ function buildScenario(string $root, string $configuration, ?string $stage = nul
         'type-foundation.json', 'type-build-identity.json' => ['zoujingli/type-runtime' => '~1.0.0@dev'],
         'type-commands.json' => ['zoujingli/type-core' => '~1.0.0@dev'],
         'type-mqtt.json' => ['zoujingli/type-mqtt' => '~1.0.0@dev'],
-        'type-tasks.json' => ['zoujingli/type-orm-mysql' => '~1.0.0@dev', 'ext-swoole' => '^6.2'],
+        'type-tasks.json' => ['zoujingli/type-orm-mysql' => '~1.0.0@dev', 'ext-swoole' => '>=6.3.1 <7'],
         'type-validation.json' => ['zoujingli/type-validate' => '~1.0.0@dev', 'zoujingli/type-core' => '~1.0.0@dev'],
         'type-trust-http.json' => ['zoujingli/type-core' => '~1.0.0@dev', 'zoujingli/type-validate' => '~1.0.0@dev'],
         'type-file-http.json' => ['zoujingli/type-core' => '~1.0.0@dev'],

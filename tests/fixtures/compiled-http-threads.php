@@ -152,7 +152,7 @@ final class HttpThreadProbe
         $worker = (int) $data['worker'];
         $generation = (int) $data['generation'];
         $control = new HttpControl((int) $data['request_limit'], (int) $data['connection_limit'], 2.0, 1.0, 0.5, 2);
-        $state = $arguments[2] ?? new Swoole\Thread\Map(['stop' => false, 'ready' => false, 'pulse' => 0, 'failed' => false]);
+        $state = $arguments[2] ?? new Thread\Map(['stop' => false, 'ready' => false, 'pulse' => 0, 'failed' => false]);
         $supervised = isset($arguments[2]);
         $deadline = microtime(true) + 15.0;
         Swoole\Timer::tick(20, static function (int $timerId) use ($state, $directory, $worker, $generation, $supervised, $deadline): void {
@@ -216,7 +216,7 @@ final class HttpThreadProbe
     private static function supervisorProbe(array $data): int
     {
         $arguments = Thread::getArguments();
-        if (count($arguments) !== 3 || $arguments[1] !== null || !$arguments[2] instanceof Swoole\Thread\Map) {
+        if (count($arguments) !== 3 || $arguments[1] !== null || !$arguments[2] instanceof Thread\Map) {
             throw new RuntimeException('control-only native argument shape mismatch');
         }
         $state = $arguments[2];
@@ -428,12 +428,9 @@ function httpThreadSupervised(string $directory, string $mode): void
     echo json_encode($result, JSON_THROW_ON_ERROR), "\n";
 }
 
-/** 在真正的 TLS 析构期间验证等待上限与所有权，控制文件仅供独立验收。 */
+/** 验证官方 Thread 构造器的单次初始化约束、join 和退出状态，控制文件仅供独立验收。 */
 function httpThreadJoinContracts(string $directory): int
 {
-    if (!defined('Swoole\\Thread::TYPEAPP_JOIN_ABI') || Thread::TYPEAPP_JOIN_ABI !== 1) {
-        throw new RuntimeException('native thread completion candidate unavailable');
-    }
     $thread = CoroutineRuntime::startThread('http', json_encode(['exit_gate' => $directory], JSON_THROW_ON_ERROR));
     $checks = 0;
     try {
@@ -449,50 +446,20 @@ function httpThreadJoinContracts(string $directory): int
             $thread->__construct(__FILE__);
             throw new RuntimeException('native thread initialized twice');
         } catch (Error $error) {
-            if ($error->getMessage() !== 'Constructor of Swoole\\Thread can only be called once') {
+            if ($error->getMessage() !== 'Constructor of Swoole\Thread can only be called once') {
                 throw $error;
-            }
-            $checks++;
-        }
-        foreach ([-1, 60001] as $invalidWait) {
-            try {
-                $thread->joinWithin($invalidWait);
-                throw new RuntimeException('invalid join wait accepted');
-            } catch (ValueError) {
-                $checks++;
-            }
-        }
-        foreach ([0, 10] as $wait) {
-            $started = hrtime(true);
-            $joined = $thread->joinWithin($wait);
-            $joinable = $thread->joinable();
-            $elapsed = hrtime(true) - $started;
-            if ($joined || !$joinable || $elapsed > 500000000) {
-                throw new RuntimeException('join released ownership or ignored the completion wait'
-                    . ': wait=' . $wait . ', joined=' . ($joined ? '1' : '0')
-                    . ', joinable=' . ($joinable ? '1' : '0')
-                    . ', elapsed_ns=' . $elapsed
-                    . ', gate_entered=' . (is_file($directory . '/gate-entered') ? '1' : '0')
-                    . ', gate_release=' . (is_file($directory . '/gate-release') ? '1' : '0'));
             }
             $checks++;
         }
     } finally {
         file_put_contents($directory . '/gate-release', 'release');
-        // 测试析构自身最多等十秒；失败也先回收该测试线程再报告。
-        $joined = $thread->joinWithin(5000);
-        if (!$joined && $thread->joinable()) {
-            $thread->join();
-        }
+        $joined = $thread->join();
     }
     if (!$joined || $thread->getExitStatus() !== 23 || $thread->joinable() || Thread::activeCount() !== 1) {
         throw new RuntimeException('final thread completion was not joined');
     }
     $checks++;
-    if ($thread->joinWithin(0)) {
-        throw new RuntimeException('thread joined twice');
-    }
-    return $checks + 1;
+    return $checks;
 }
 
 /** 实际扩展入口验证拒绝、借用引用和原两参数兼容，不使用反射或替代对象。 */

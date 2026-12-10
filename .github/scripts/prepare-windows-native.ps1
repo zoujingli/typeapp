@@ -11,8 +11,8 @@ $lockPath = Join-Path $taskRoot 'composer.lock'
 if (!(Test-Path -LiteralPath $lockPath)) { throw 'composer.lock is required to prepare the locked Windows toolchain.' }
 $lock = Get-Content -LiteralPath $lockPath -Raw | ConvertFrom-Json
 $typePhpPackage = @($lock.'packages-dev' | Where-Object { $_.name -eq 'swoole/typephp' }) | Select-Object -First 1
-if (!$typePhpPackage -or $typePhpPackage.version -ne 'dev-master' -or $typePhpPackage.dist.reference -ne 'c5599c5c9e8597e7124dd79db94739cabe39c526') {
-    throw 'composer.lock must select the pinned TypePHP master commit.'
+if (!$typePhpPackage -or $typePhpPackage.version -ne 'v0.10.1' -or $typePhpPackage.dist.reference -ne 'c5599c5c9e8597e7124dd79db94739cabe39c526') {
+    throw 'composer.lock must select the pinned TypePHP v0.10.1 commit.'
 }
 
 $vswhere = Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio\Installer\vswhere.exe'
@@ -116,7 +116,7 @@ foreach ($taskDependency in $taskDependencies.Keys) {
     Get-VerifiedArchive ('https://downloads.php.net/~windows/php-sdk/deps/vs17/x64/' + $taskDependency) $taskDependencies[$taskDependency] $taskZip
     Expand-Archive -LiteralPath $taskZip -DestinationPath $taskDeps -Force
 }
-$taskSwooleReference = '814049090dd9ba8000adc6cd09ad09dd3f0c9989'
+$taskSwooleReference = '16a1cec6f3f76f36af59e3d7c2bb0b2631a42a5c'
 $taskSourceDependencies = @{}
 if ($env:TYPE_SWOOLE_BUILD_FROM_SOURCE -eq '1') {
     # PHP curl 扩展已加载并不代表 Swoole 编入原生 curl。使用官方 /MD 静态库，
@@ -156,7 +156,7 @@ if ($env:TYPE_SWOOLE_BUILD_FROM_SOURCE -eq '1') {
     if ($LASTEXITCODE -ne 0 -or $taskCaresDirectives -notmatch '(?i)DEFAULTLIB:"?MSVCRT\b' -or $taskCaresDirectives -match '(?i)DEFAULTLIB:"?LIBCMT') { throw 'c-ares 必须使用共享 PHP 对应的发布 CRT。' }
     $taskSourceDependencies['c-ares'] = @{ version='1.34.8'; reference=$taskCaresReference; 'archive-sha256'=$taskCaresDigest; 'license-sha256'=$taskCaresLicenseDigest; 'library-sha256'=(Get-FileHash -LiteralPath $taskCaresLibrary -Algorithm SHA256).Hash.ToLowerInvariant(); linkage='static'; crt='MD' }
     $taskSwooleArchive = Join-Path $Directory 'swoole.tar.gz'
-    Get-VerifiedArchive ('https://codeload.github.com/swoole/swoole-src/tar.gz/' + $taskSwooleReference) '126c61b57c2cf27ff4a9aa6d9bef65ffebb3f6e60826e77c37c5edf1c5b6a19d' $taskSwooleArchive
+    Get-VerifiedArchive ('https://codeload.github.com/swoole/swoole-src/tar.gz/' + $taskSwooleReference) '0c5eb790ca61ef236e7f5fbd3249ce9f1a4ea8a30123cb530d2480485f31d1ec' $taskSwooleArchive
     & $taskTar -xzf $taskSwooleArchive -C $Directory
     if ($LASTEXITCODE -ne 0) { throw 'Swoole 源码解包失败。' }
     $taskSwoole = Join-Path $Directory ('swoole-src-' + $taskSwooleReference)
@@ -256,8 +256,8 @@ foreach ($key in $settings.Keys) {
 }
 Add-Content -LiteralPath $env:GITHUB_PATH -Value $sdk -Encoding utf8
 Add-Content -LiteralPath $env:GITHUB_PATH -Value $phpxBuild -Encoding utf8
-& (Join-Path $sdk 'php.exe') -r 'if(PHP_VERSION!=="8.5.12" || !PHP_ZTS || PHP_INT_SIZE!==8){exit(1);} foreach(["dom","mbstring","pdo_mysql","pdo_pgsql","pdo_sqlite","redis","swoole"] as $e){if(!extension_loaded($e)){fwrite(STDERR,"missing ".$e);exit(1);}} if(phpversion("redis")!=="6.3.0" || version_compare(phpversion("swoole"),"6.2","<") || version_compare(phpversion("swoole"),"7",">=") || !filter_var(ini_get("swoole.enable_library"),FILTER_VALIDATE_BOOL)){exit(1);} echo PHP_VERSION," ZTS x64 SDK verified; Swoole ",phpversion("swoole"),"\n";'
+& (Join-Path $sdk 'php.exe') -r 'if(PHP_VERSION!=="8.5.12" || !PHP_ZTS || PHP_INT_SIZE!==8){exit(1);} foreach(["dom","mbstring","pdo_mysql","pdo_pgsql","pdo_sqlite","redis","swoole"] as $e){if(!extension_loaded($e)){fwrite(STDERR,"missing ".$e);exit(1);}} if(phpversion("redis")!=="6.3.0" || version_compare(phpversion("swoole"),"6.3.1","<") || version_compare(phpversion("swoole"),"7",">=") || !filter_var(ini_get("swoole.enable_library"),FILTER_VALIDATE_BOOL)){exit(1);} echo PHP_VERSION," ZTS x64 SDK verified; Swoole ",phpversion("swoole"),"\n";'
 if ($LASTEXITCODE -ne 0) { throw 'The real Windows PHP runtime did not match the SDK contract.' }
-& (Join-Path $sdk 'php.exe') -r 'if(!method_exists(Swoole\Thread::class,"startNative") || Swoole\Thread::NATIVE_ENTRY_ABI!==2 || !defined("SWOOLE_HOOK_PDO_PGSQL") || !defined("SWOOLE_HOOK_PDO_SQLITE")){exit(1);}'
-if ($LASTEXITCODE -ne 0) { throw 'Swoole 原生线程 ABI 或 PDO hook 不完整。' }
+& (Join-Path $sdk 'php.exe') -r 'if(!method_exists(Swoole\Thread::class,"isAlive") || !method_exists(Swoole\Thread::class,"join") || !method_exists(Swoole\Thread::class,"getResult") || !defined("SWOOLE_HOOK_PDO_PGSQL") || !defined("SWOOLE_HOOK_PDO_SQLITE")){exit(1);}'
+if ($LASTEXITCODE -ne 0) { throw 'Swoole 官方线程 API 或 PDO hook 不完整。' }
 @{ platform='Windows'; architecture='x64'; php='8.5.12'; sdk_tools_source=$taskToolsReference; sdk_tools_sha256=$taskToolsDigest; swoole_source=$taskSwooleReference; swoole_sha256=(Get-FileHash -LiteralPath (Join-Path $sdk 'ext/php_swoole.dll') -Algorithm SHA256).Hash.ToLowerInvariant(); phpx_source=$taskPhpxReference; phpx_sha256=(Get-FileHash -LiteralPath (Join-Path $phpxBuild 'phpx.dll') -Algorithm SHA256).Hash.ToLowerInvariant(); dependencies=$taskDependencies; source_dependencies=$taskSourceDependencies; passed=$true } | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath (Join-Path $taskEvidence 'verification.json') -Encoding utf8

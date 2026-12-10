@@ -12,7 +12,7 @@ TypeApp 的开发与构建组件：生成配置、路由和模型，审计完整
 
 profile 程序不携带独立的 `sqlite3`、`mysqli`、`pgsql` 扩展，也不携带 PHP `session`、`tokenizer`；物联中心使用 PDO、数据库会话及构建期源码解析。对应数据库的原生库仍随 PDO/Swoole 依赖保留，真实 embed 扩展表会拒绝未裁剪的 SDK。`all` 开发 SDK 与发布 profile 分开核验。
 
-发布链接裁剪未使用代码，封存身份前清理调试符号，再以最终字节计算摘要和体积。RC19 候选发布门禁目标为三平台 × 三数据库，Windows 仅诊断；通过后才公开九个主程序、摘要及发布清单。重建 SDK 与源码履约材料由 Actions Artifact 单独保存，不是部署依赖。历史 RC14 的公开版本和矩阵保留在[发布说明](https://iots.top/#/guide/releases)。
+发布链接裁剪未使用代码，封存身份前清理调试符号，再以最终字节计算摘要和体积。RC20 候选发布门禁目标为三平台 × 三数据库，Windows 仅诊断；通过后才公开九个主程序、摘要及发布清单。重建 SDK 与源码履约材料由 Actions Artifact 单独保存，不是部署依赖。历史 RC14 的公开版本和矩阵保留在[发布说明](https://iots.top/#/guide/releases)。
 
 ## 阅读与操作路径
 
@@ -34,13 +34,11 @@ flowchart LR
 
 构建与发布按 Linux x64 / ARM64、macOS ARM64、Windows x64 分别验收，覆盖完整应用 AOT、三库场景、组件与模板消费。主应用、独立模板、单程序和历史目录包分别记录身份；实际已发布版本、系统基线及隔离范围见[平台与验收](https://iots.top/#/guide/platforms)。
 
-构建声明可通过 `threads` 登记已编译业务入口。构建器核对受控 Swoole/PHPX ABI 2、源码摘要与 fiber 通知配置，并在正常模块启动阶段发布应用符号；线程内协程作用域、初始化失败和清理边界见[已编译业务线程](https://github.com/zoujingli/typeapp/blob/main/docs/development/compiled-business-threads.md)，实际平台结果按该页记录。
+构建声明可通过 `threads` 登记已编译业务入口。构建器核对官方 Swoole Thread API、源码摘要与 fiber 通知配置，并在正常模块启动阶段发布应用符号；线程内协程作用域、初始化失败和清理边界见[已编译业务线程](https://github.com/zoujingli/typeapp/blob/main/docs/development/compiled-business-threads.md)，实际平台结果按该页记录。
 
 普通完整 embed 应用与线程应用共用请求宿主：先结束请求及对象清理，再卸载应用模块，避免回调仍持有对象时提前释放类信息。普通应用不额外启用线程；源码摘要门禁、退出码和原生回归见[embed 生命周期](https://github.com/zoujingli/typeapp/blob/main/docs/standards/typephp.md#embed-请求与模块生命周期)。旧版已编译程序需要重新构建才能获得修复。
 
-当前内置模块的线程适配提供 TypeApp 私有 `Thread::TYPEAPP_JOIN_ABI=1` 与 `joinWithin(int $milliseconds)`，只适用于编译线程；确认线程实际完成后仍由 Swoole join。超时保留所有权，不取消或 detach；非零等待会阻塞调用方线程，只供独立主控使用。它不等于完整停止监督或硬实时截止，Unix/Windows 的完成判定、固定缺口与验收边界见[有截止的完成等待](https://github.com/zoujingli/typeapp/blob/main/docs/development/compiled-business-threads.md#有截止的完成等待)。
-
-`SwooleThreadSource` 还提供私有 `TYPEAPP_CONTROL_ARGUMENT_ABI=1`，允许 `startNative()` 的第四参数传递原生 `Thread\Map`；仅扩大编译入口的参数接缝，数据共享与引用回收继续使用上游 ZendArray/ThreadResource。当前调用者是 `type-runtime` 的有限线程监督及 `type-core` 的 HTTP 线程入口。原两/三参数形状保持不变；上游编译入口可等价传入受控 Map 后撤除此私有接缝，不能用脚本线程代替无源码入口。
+线程运行时直接使用官方 `Thread::__construct()`、`isAlive()`、`join()`、`joinable()`、`getExitStatus()`、`getResult()` 和 `Thread::Map` 参数复制。调用方必须持有句柄直至 `join()` 完成，不能通过等待辅助方法伪造截止或提前释放资源；业务线程停止、排空和回收边界见[已编译业务线程](https://github.com/zoujingli/typeapp/blob/main/docs/development/compiled-business-threads.md)。
 
 `SwooleIoSource` 仍是显式文件候选，独立核验原文再组合线程适配。当前私有 `SWOOLE_FILE_IO_ABI=2` 将原生提交硬截止交给 `type-runtime` 的独立主控，不再创建额外监督线程；Swoole 原工作池、空闲回收通知与 `release_callback` 继续负责调度和 join。主控持有默认完成接收者，防止业务线程退役后通知指向已关闭的描述符；诊断、候选配置和撤除条件见[文件 I/O 记录](https://github.com/zoujingli/typeapp/blob/main/docs/development/swoole-file-io.md)。它不进入默认线程构建，普通 metadata 旁路、上传故障及平台汇合继续验证。
 
@@ -72,23 +70,23 @@ prepare按完整源码、声明、生成器及锁文件内容身份复用不可�
 
 ## 安装与版本
 
-组件版本随主仓不可变 tag 分发。生成代次、统一应用装配及脚手架的新入口随 RC19 批次提供；复现旧 RC 时使用同版本组件与其包内说明。
+组件版本随主仓不可变 tag 分发。生成代次、统一应用装配及脚手架的新入口随 RC20 批次提供；复现旧 RC 时使用同版本组件与其包内说明。
 
-源码在 [TypeApp 主仓](https://github.com/zoujingli/typeapp/tree/main/plugin/type-build)维护，经分发子仓进入 Packagist。以下命令对应 RC19 批次，公开状态以[版本说明](https://iots.top/#/guide/releases)为准；Composer 自动解析传递依赖。
+源码在 [TypeApp 主仓](https://github.com/zoujingli/typeapp/tree/main/plugin/type-build)维护，经分发子仓进入 Packagist。以下命令对应 RC20 批次，公开状态以[版本说明](https://iots.top/#/guide/releases)为准；Composer 自动解析传递依赖。
 
 ```sh
 composer config minimum-stability RC
 composer config prefer-stable true
-composer require --dev zoujingli/type-build:1.0.0-rc.19
+composer require --dev zoujingli/type-build:1.0.0-rc.20
 ```
 
-本页接口对应 RC19，使用同批组件并提交 `composer.lock` 固定实际版本及来源；构建、测试工具放在 `require-dev`。RC 仍为预发布版，验收范围见[版本说明](https://iots.top/#/guide/releases)。RC14 应用继续使用 [RC14 包文档](https://github.com/zoujingli/type-build/blob/v1.0.0-rc.14/README.md)，不要混用新版接口。安装和升级核对统一见[版本与接口依据](https://iots.top/#/guide/components?id=版本与接口依据)。
+本页接口对应 RC20，使用同批组件并提交 `composer.lock` 固定实际版本及来源；构建、测试工具放在 `require-dev`。RC 仍为预发布版，验收范围见[版本说明](https://iots.top/#/guide/releases)。RC14 应用继续使用 [RC14 包文档](https://github.com/zoujingli/type-build/blob/v1.0.0-rc.14/README.md)，不要混用新版接口。安装和升级核对统一见[版本与接口依据](https://iots.top/#/guide/components?id=版本与接口依据)。
 
 支持协议 1 的 `extra.type.sources`，没有协议的第三方包可通过应用 imports 提供精确版本的适配。构建器检查自动加载入口、源码、排除原因与资源；不支持的生产包会明确失败。根应用的PSR-4、PSR-0、classmap和files生产入口同样与最终编译清单交叉核对，遗漏时在编译前明确拒绝并保护旧产物；测试消费者须声明自己的应用输入，不能借用主仓Composer映射却漏掉主仓业务。应用入口必须是TypePHP支持的声明式源码，产物只能写入应用自己的build目录。编译失败不会用旧二进制冒充本次成功结果。
 
 第三方源码中需要调整的已知 TypePHP 语义可通过 `rewrites` 声明准确文件、SHA-256、中文原因和有限替换。构建器先审计完整生产源码，再生成保持行号的完整适配副本，原 Composer 文件保持不变；原文、适配结果与映射均参与构建身份。版本、摘要或匹配次数变化即拒绝使用旧适配，具体约束见[第三方适配说明](https://github.com/zoujingli/typeapp/blob/main/docs/development/source-imports.md#版本限定的源码适配)。
 
-本组件在 [resources/swoole](resources/swoole/README.md) 携带四个平台的 Swoole 共享模块、固定清单及原始许可证。当前固定 6.3 开发快照 `81404909`（运行时字符串 `6.3.0RC1`），不是正式 6.3.0；各平台模块的重建状态以上述构建输入说明为准。匹配 PHP 8.5.12 ZTS 的构建默认按组件安装位置校验并复用，不另行下载 Swoole；独立应用无需复制主仓目录。真实 embed 已内置、显式 `runtime.modules` 和有效 `TYPE_SWOOLE_MODULE` 优先；默认内置清单缺失、ABI 不匹配或内容校验失败时明确拒绝。PHP SDK、PHPX 和其他原生依赖仍需准备，共享模块选择与静态单程序验收分别记录。
+本组件在 [resources/swoole](resources/swoole/README.md) 携带共享模块、固定清单及原始许可证。当前源码适配固定官方 Swoole `v6.3.1` 提交 `16a1cec6f3f76f36af59e3d7c2bb0b2631a42a5c`，各平台模块只有在同一源码身份完成重建并更新清单后才可复用。匹配 PHP 8.5.12 ZTS 的构建默认按组件安装位置校验并复用，不另行下载 Swoole；独立应用无需复制主仓目录。真实 embed、显式 `runtime.modules` 和有效 `TYPE_SWOOLE_MODULE` 优先；默认内置清单缺失、ABI 不匹配或内容校验失败时明确拒绝。PHP SDK、PHPX 和其他原生依赖仍需准备，共享模块选择与静态单程序验收分别记录。
 
 构建会初始化真正的embed探针，区分CLI和embed的内置扩展；运行声明按Linux/Darwin/Windows分开。其他缺失扩展可由SDK标准目录或显式文件/SHA256候选提供，Swoole遵守上述选择顺序；加载警告、ABI不符或缺少函数在编译前拒绝。选中的共享扩展、依赖及运行配置进入构建身份和发布清单，不在部署后手工补库。当前 INI 默认 `swoole.enable_library=On`，仅允许固定 Swoole 官方内置 PHP 库沿用官方加载；库内容由承载扩展字节摘要约束，源码版本与构建开关随产物证据核对，其余生产 PHP 仍全量 AOT。参见[真实embed运行依赖](https://github.com/zoujingli/typeapp/blob/main/docs/development/runtime-profiles.md)。
 
@@ -206,6 +204,6 @@ php tests/operations.php
 
 ## Schema 冻结迁移
 
-RC19 候选包含 `#[Type\Orm\Attribute\Schema]` 与 `php vendor/bin/type schema:prepare <声明.php>`；历史 RC14 不包含。显式准备三库 SQL、协议和摘要后，将生成类的 `migration($driver)` 加入既有迁移列表；开发及 AOT 只核验并嵌入冻结结果，不同步在线结构。支持建表、增列、表与列改名、索引调整和原生删列；SQLite 不自动重建表，MySQL 非事务 DDL 保留部分生效与显式恢复。完整声明、字段语义、审查和状态/恢复调用见[Schema 教程](https://github.com/zoujingli/typeapp/blob/main/docs/development/schema.md)。
+RC20 候选包含 `#[Type\Orm\Attribute\Schema]` 与 `php vendor/bin/type schema:prepare <声明.php>`；历史 RC14 不包含。显式准备三库 SQL、协议和摘要后，将生成类的 `migration($driver)` 加入既有迁移列表；开发及 AOT 只核验并嵌入冻结结果，不同步在线结构。支持建表、增列、表与列改名、索引调整和原生删列；SQLite 不自动重建表，MySQL 非事务 DDL 保留部分生效与显式恢复。完整声明、字段语义、审查和状态/恢复调用见[Schema 教程](https://github.com/zoujingli/typeapp/blob/main/docs/development/schema.md)。
 
 `type make <构建配置> <module|model|input|service|controller|migration|command|job|task> <完整类名>` 生成可编辑业务源码，并复用正式路由与共同装配进行发布前检查。项目锁、拒绝覆盖、路径门禁、完整暂存及失败恢复由同一 Scaffolder 管理。模块生成原 Service、类型化输入、显式输出与新 Schema，任务生成固定身份/计划声明；完整命令、前置与恢复见[开发通道脚手架教程](https://iots.top/next/#/guide/scaffolding)，同一第二模块与 PHP/AOT 入口见[连续目录教程](https://iots.top/next/#/guide/tutorial)。

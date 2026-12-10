@@ -13,7 +13,7 @@ task_reference="$("$task_php" -n -r 'require $argv[1]; echo Type\Build\SwooleThr
 task_archive="$task_work/swoole.tar.gz"
 task_source="$task_work/swoole-src-$task_reference"
 curl --fail --location --silent --show-error --retry 3 "https://codeload.github.com/swoole/swoole-src/tar.gz/$task_reference" --output "$task_archive"
-"$task_php" -n -r 'if (hash_file("sha256", $argv[1]) !== "126c61b57c2cf27ff4a9aa6d9bef65ffebb3f6e60826e77c37c5edf1c5b6a19d") { throw new RuntimeException("Swoole 源码归档摘要不符"); }' "$task_archive"
+"$task_php" -n -r 'if (hash_file("sha256", $argv[1]) !== "0c5eb790ca61ef236e7f5fbd3249ce9f1a4ea8a30123cb530d2480485f31d1ec") { throw new RuntimeException("Swoole 源码归档摘要不符"); }' "$task_archive"
 tar -xzf "$task_archive" -C "$task_work"
 "$task_php" -n -r '
 $report = [];

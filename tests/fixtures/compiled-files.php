@@ -33,7 +33,7 @@ final class FileProbe
         if ($input['role'] === 'blocked') {
             Coroutine::create(static function () use ($input, $state): void {
                 try {
-                    self::check(Swoole\Coroutine\System::writeFile($input['pipe'], 'ok', FILE_APPEND) === 2, '真实 FIFO 写入没有完成');
+                    self::check(Coroutine\System::writeFile($input['pipe'], 'ok', FILE_APPEND) === 2, '真实 FIFO 写入没有完成');
                     self::$closed = true;
                 } catch (Throwable $error) {
                     self::$failure = $error;
@@ -77,11 +77,7 @@ final class FileProbe
 
     public static function join(Swoole\Thread $thread): void
     {
-        $deadline = new Deadline(5);
-        while (!$thread->joinWithin(0)) {
-            self::check(!$deadline->expired(), '文件线程没有完整退出');
-            self::dispatch();
-        }
+        self::check($thread->join(), '文件线程没有完整退出');
     }
 
     public static function check(bool $condition, string $message): void
@@ -111,11 +107,11 @@ final class FileProbe
                         } elseif ($mode === 'buffers') {
                             self::buffers($directory);
                         } elseif ($mode === 'buffer-capacity') {
-                            $content = Swoole\Coroutine\System::readFile($directory . '/pipe-0');
+                            $content = Coroutine\System::readFile($directory . '/pipe-0');
                             self::check(is_string($content) && $content === str_repeat('b', 524288), '未知长度读取丢失原生缓冲内容');
                         } else {
                             // 无读者时 open 在原生工作线程阻塞，每个调用只占一个提交。
-                            self::check(Swoole\Coroutine\System::writeFile($directory . '/pipe-' . $index, 'ok', FILE_APPEND) === 2, 'FIFO 原生写入失败');
+                            self::check(Coroutine\System::writeFile($directory . '/pipe-' . $index, 'ok', FILE_APPEND) === 2, 'FIFO 原生写入失败');
                         }
                     } catch (Swoole\Exception $error) {
                         self::$failure = $error;
@@ -204,14 +200,14 @@ final class FileProbe
     private static function buffers(string $directory): void
     {
         for ($round = 0; $round < 3; $round++) {
-            $content = Swoole\Coroutine\System::readFile($directory . '/known.bin');
+            $content = Coroutine\System::readFile($directory . '/known.bin');
             self::check(is_string($content) && $content === str_repeat("\0", 65536), '预算内整文件读取错误');
             self::$buffers[] = Coroutine::stats();
-            self::check(Swoole\Coroutine\System::readFile($directory . '/empty.bin') === '', '空文件的原生语义改变');
+            self::check(Coroutine\System::readFile($directory . '/empty.bin') === '', '空文件的原生语义改变');
             foreach ([$directory . '/oversized.bin', '/dev/zero'] as $rejectedPath) {
                 $rejected = false;
                 try {
-                    Swoole\Coroutine\System::readFile($rejectedPath);
+                    Coroutine\System::readFile($rejectedPath);
                 } catch (Swoole\Exception $error) {
                     $rejected = $error->getMessage() === 'aio_capacity_exceeded';
                 }
@@ -219,7 +215,7 @@ final class FileProbe
             }
             Coroutine::sleep(0.001);
         }
-        self::check(Swoole\Coroutine\System::readFile($directory . '/ready-data') === 'readonly', '容量拒绝后不能恢复原生读取');
+        self::check(Coroutine\System::readFile($directory . '/ready-data') === 'readonly', '容量拒绝后不能恢复原生读取');
         self::check(Coroutine::stats()['aio_process_peak_bytes'] >= 4194304, '实际分配和返回拷贝未计量');
     }
 
@@ -252,7 +248,7 @@ final class FileProbe
             self::$reading = true;
             file_put_contents($directory . '/reading', 'ready');
             try {
-                $content = Swoole\Coroutine\System::readFile($directory . '/slow.bin', FILE_LOCK);
+                $content = Coroutine\System::readFile($directory . '/slow.bin', FILE_LOCK);
                 self::check(is_string($content), '受锁阻塞的原生文件读取失败');
                 self::$received = $content;
             } finally {
@@ -388,7 +384,7 @@ function main(int $argc, array $argv): void
         FileProbe::check($saturated['aio_process_pending'] === 2, '读取 EOF 前提前结算原生操作');
         Coroutine::create(static function () use ($directory): void {
             try {
-                Swoole\Coroutine\System::readFile($directory . '/recovery.bin');
+                Coroutine\System::readFile($directory . '/recovery.bin');
                 throw new RuntimeException('两个线程持有的缓冲没有共同约束后续读取');
             } catch (Swoole\Exception $error) {
                 FileProbe::check($error->getMessage() === 'aio_capacity_exceeded', '跨线程缓冲拒绝错误丢失');
@@ -453,7 +449,7 @@ function main(int $argc, array $argv): void
     FileProbe::check($exits === array_fill(0, count($roles), 0), '文件业务线程执行失败');
     if ($mode === 'buffer-capacity') {
         Coroutine::create(static function () use ($directory): void {
-            $content = Swoole\Coroutine\System::readFile($directory . '/recovery.bin');
+            $content = Coroutine\System::readFile($directory . '/recovery.bin');
             FileProbe::check(is_string($content) && strlen($content) === 6291456, '真实 EOF 和清理之后缓冲额度未恢复');
             FileProbe::$buffers[] = Coroutine::stats();
         });

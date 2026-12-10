@@ -197,9 +197,9 @@ if ($taskRuntime) {
         Copy-Item -LiteralPath (Join-Path $taskDeps ('lib/' + $taskAlias[0])) -Destination (Join-Path $taskDeps ('lib/' + $taskAlias[1]))
     }
     if ($taskRedisEnabled) { Get-StaticSource 'https://pecl.php.net/get/redis-6.3.0.tgz' '0d5141f634bd1db6c1ddcda053d25ecf2c4fc1c395430d534fd3f8d51dd7f0b5' 'redis.tar.gz' }
-    Get-StaticSource 'https://codeload.github.com/swoole/swoole-src/tar.gz/814049090dd9ba8000adc6cd09ad09dd3f0c9989' '126c61b57c2cf27ff4a9aa6d9bef65ffebb3f6e60826e77c37c5edf1c5b6a19d' 'swoole.tar.gz'
+    Get-StaticSource 'https://codeload.github.com/swoole/swoole-src/tar.gz/16a1cec6f3f76f36af59e3d7c2bb0b2631a42a5c' '0c5eb790ca61ef236e7f5fbd3249ce9f1a4ea8a30123cb530d2480485f31d1ec' 'swoole.tar.gz'
     if ($taskRedisEnabled) { Move-Item -LiteralPath (Join-Path $taskWork 'redis-6.3.0') -Destination (Join-Path $taskSource 'ext/redis') }
-    Move-Item -LiteralPath (Join-Path $taskWork 'swoole-src-814049090dd9ba8000adc6cd09ad09dd3f0c9989') -Destination (Join-Path $taskSource 'ext/swoole')
+    Move-Item -LiteralPath (Join-Path $taskWork 'swoole-src-16a1cec6f3f76f36af59e3d7c2bb0b2631a42a5c') -Destination (Join-Path $taskSource 'ext/swoole')
     & $taskHostPhp -n (Join-Path $PSScriptRoot 'static-windows/prepare-extensions.php') $taskSource (Join-Path $taskEvidence 'extension-adaptations.json')
     if ($LASTEXITCODE -ne 0) { throw '完整扩展的固定源码适配失败。' }
     $taskRedisFlags = @()
@@ -299,8 +299,8 @@ if ($taskRuntime) {
 Write-Host 'Windows 静态 embed 探针通过；范围以 verification.json 为准，尚不代表 PHPX 或应用验收。'
 if ($WithPhpx) {
     Write-StaticStage 'PHPX static: start'
-    Get-StaticSource 'https://codeload.github.com/swoole/phpx/tar.gz/13cf717579b216d4a4fa49fe4439573b4d072e71' '3602a3cda07230338b75b5784e91371f2736fefe1d8acead2f28713309a4d3ea' 'phpx.tar.gz'
-    $taskPhpx = Join-Path $taskWork 'phpx-13cf717579b216d4a4fa49fe4439573b4d072e71'
+    Get-StaticSource 'https://codeload.github.com/swoole/phpx/tar.gz/90e6d22a9c3f4d5dbd2c75d62e90bf5adfe58c89' '948450b2fab433a1676b249853a25e4dd51df881ea3b504169f943e346dc27b9' 'phpx.tar.gz'
+    $taskPhpx = Join-Path $taskWork 'phpx-90e6d22a9c3f4d5dbd2c75d62e90bf5adfe58c89'
     & $taskHostPhp -n -r 'require $argv[1]."/plugin/type-build/src/PhpxThreadSource.php";echo json_encode((new Type\Build\PhpxThreadSource())->apply($argv[2]),JSON_PRETTY_PRINT|JSON_THROW_ON_ERROR);' $taskRoot $taskPhpx |
         Set-Content -LiteralPath (Join-Path $taskEvidence 'phpx-adaptations.json') -Encoding utf8
     if ($LASTEXITCODE -ne 0) { throw 'PHPX 固定源码适配失败。' }

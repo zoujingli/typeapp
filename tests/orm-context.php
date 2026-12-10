@@ -15,8 +15,8 @@ use Type\Runtime\Deadline;
 use Type\Runtime\ExecutionScope;
 use Type\Runtime\TaskException;
 
-expect(extension_loaded('swoole') && version_compare((string)phpversion('swoole'), '6.2', '>=')
-    && version_compare((string)phpversion('swoole'), '7', '<'), 'ORM 协程专项需要 Swoole >=6.2 <7');
+expect(extension_loaded('swoole') && version_compare((string)phpversion('swoole'), '6.3.1', '>=')
+    && version_compare((string)phpversion('swoole'), '7', '<'), 'ORM 协程专项需要 Swoole >=6.3.1 <7');
 expect(extension_loaded('pdo_sqlite'), 'ORM 协程专项需要 PDO SQLite');
 
 $directory = dirname(__DIR__) . '/build/orm-context-' . bin2hex(random_bytes(5));

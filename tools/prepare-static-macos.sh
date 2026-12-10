@@ -32,7 +32,7 @@ task_work="$(cd "$task_work" && pwd)"
 task_sdk="$task_work/sdk"
 task_php="$PHP_HOME/bin/php"
 # shellcheck disable=SC2016
-task_swoole_source="$($task_php -n -r '$data=json_decode(file_get_contents($argv[1]), true, 32, JSON_THROW_ON_ERROR); $source=$data["source"] ?? null; if (!is_array($source)) { exit(1); } echo $source["reference"], " ", $source["archive-sha256"];' "$task_root/plugin/type-build/resources/swoole/manifest.json")"
+task_swoole_source="$($task_php -n -r 'require $argv[1]; echo Type\Build\SwooleThreadSource::REFERENCE, " ", Type\Build\SwooleThreadSource::ARCHIVE_SHA256;' "$task_root/plugin/type-build/src/SwooleThreadSource.php")"
 read -r task_swoole_reference task_swoole_archive_sha <<< "$task_swoole_source"
 [[ "$task_swoole_reference" =~ ^[a-f0-9]{40}$ && "$task_swoole_archive_sha" =~ ^[a-f0-9]{64}$ ]] || { echo 'Swoole 清单缺少有效源码身份。' >&2; exit 1; }
 if [[ "$task_profile" != all && "$task_profile" != pgsql ]]; then

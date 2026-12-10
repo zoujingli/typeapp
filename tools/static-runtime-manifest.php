@@ -99,7 +99,7 @@ foreach (['LICENSE', 'thirdparty/nlohmann/LICENSE.MIT', 'thirdparty/php/LICENSE'
     $documents[] = staticSdkDocument($sdk, $php . '/ext/swoole/' . $name, 'swoole/' . $name);
 }
 $notices['libphp.a'] = ['component' => $redisEnabled ? 'PHP、Swoole、phpredis 及随附代码' : 'PHP、Swoole 及随附代码',
-    'version' => $redisEnabled ? 'PHP 8.5.12; Swoole 6.3.0RC1; phpredis 6.3.0' : 'PHP 8.5.12; Swoole 6.3.0RC1',
+    'version' => $redisEnabled ? 'PHP 8.5.12; Swoole 6.3.1; phpredis 6.3.0' : 'PHP 8.5.12; Swoole 6.3.1',
     'license' => ['PHP-3.01', 'BSD-3-Clause', 'BSD-2-Clause', 'MIT', 'Apache-2.0', 'BSL-1.0'], 'files' => $documents];
 $documents = [];
 foreach (['LICENSE', 'thirdparty/mpdecimal/COPYRIGHT.txt', 'thirdparty/wren-gc/LICENSE'] as $name) {

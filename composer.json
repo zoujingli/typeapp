@@ -6,7 +6,7 @@
   "license": "Apache-2.0",
   "require": {
     "php": ">=8.4 <8.6",
-    "ext-swoole": ">=6.2 <7",
+    "ext-swoole": ">=6.3.1 <7",
     "zoujingli/type-core": "~1.0.0@dev",
     "zoujingli/type-log": "~1.0.0@dev",
     "zoujingli/type-mqtt": "~1.0.0@dev",
@@ -24,8 +24,8 @@
     "composer/metadata-minifier": "^1.0",
     "friendsofphp/php-cs-fixer": "3.95.30",
     "phpunit/phpunit": "13.4.6",
-    "swoole/ide-helper": "6.2.5",
-    "swoole/typephp": "dev-master",
+    "swoole/ide-helper": "6.3.1",
+    "swoole/typephp": "v0.10.1",
     "zoujingli/type-build": "~1.0.0@dev",
     "zoujingli/type-testing": "~1.0.0@dev"
   },

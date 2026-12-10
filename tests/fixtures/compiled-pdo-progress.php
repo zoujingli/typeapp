@@ -68,7 +68,7 @@ function main(int $argc, array $argv): void
         CoroutineRuntime::enableIo();
     }
     $thread = CoroutineRuntime::startThread('pdo', $driver);
-    if (!$thread->joinWithin(10000) || $thread->getExitStatus() !== 0) {
+    if (!$thread->join() || $thread->getExitStatus() !== 0) {
         throw new RuntimeException('pdo_progress_thread_failed');
     }
 }

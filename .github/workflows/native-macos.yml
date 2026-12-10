@@ -163,7 +163,7 @@ jobs:
         run: |
           task_swoole_module="$(php -n tools/select-swoole-module.php)"
           otool -L "$task_swoole_module" | tee "$RUNNER_TEMP/swoole-otool.log"
-          php -d "extension=$task_swoole_module" -r 'if (!extension_loaded("swoole") || Swoole\Thread::NATIVE_ENTRY_ABI !== 2) { exit(1); }'
+          php -d "extension=$task_swoole_module" -r 'if (!extension_loaded("swoole") || !method_exists(Swoole\Thread::class, "isAlive") || !method_exists(Swoole\Thread::class, "join") || !method_exists(Swoole\Thread::class, "getResult")) { exit(1); }'
       - name: 安装锁定组件与开发依赖
         run: |
           composer validate --strict

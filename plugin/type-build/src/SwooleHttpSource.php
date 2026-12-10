@@ -7,7 +7,7 @@ namespace Type\Build;
 /** 显式协程 HTTP 候选：复用已绑定套接字、原生接受循环和解析器，不进入默认线程适配。 */
 final class SwooleHttpSource
 {
-    public const REFERENCE = '814049090dd9ba8000adc6cd09ad09dd3f0c9989';
+    public const REFERENCE = '16a1cec6f3f76f36af59e3d7c2bb0b2631a42a5c';
 
     /**
      * 仅修改隔离原文；上游提供等价套接字入口并处理共享监听 EAGAIN 后撤除。
@@ -19,10 +19,10 @@ final class SwooleHttpSource
     public function apply(string $directory): array
     {
         $hashes = [
-            'ext-src/swoole_http_server_coro.cc' => '048a9a11ae9d3e17b875a5d3a4706d228584128630c5ec83b7ddeadeb0765849',
-            'ext-src/stubs/php_swoole_http_server_coro.stub.php' => 'c656a32f9758ac831d2213ed6fe64aac9dffc3e1211f90f853786cfa2edc992a',
-            'ext-src/swoole_http_request.cc' => '95d327443e6f80637a55b398548615ddcdc959d932a11866e39118f278705b2b',
-            'ext-src/php_swoole_http.h' => '86cb79c6c4b64431429ac9741305542da0b8aefa445bb4391440ba9bbb8c79e2',
+            'ext-src/swoole_http_server_coro.cc' => 'f81a3a759fee2a8f8c2d06f7f7502a81c93b2c81b0bd744f2ba1d9285f0776aa',
+            'ext-src/stubs/php_swoole_http_server_coro.stub.php' => 'fa3abfde067cc2a0e7f3d1d7b92045865d8b41ec20244c96a75d7c78835bbe3c',
+            'ext-src/swoole_http_request.cc' => 'bb6eacc156823223e38afd36bf029f699cb39f8762a71c474b26f3a4785cfd4f',
+            'ext-src/php_swoole_http.h' => '4f22533c36a94039357b866c7a85ad2bd68c858b119b332e651921793f4bd0b6',
         ];
         $contents = [];
         foreach ($hashes as $file => $hash) {
@@ -111,11 +111,6 @@ static PHP_METHOD(swoole_http_server_coro, fromSocket) {
 }
 
 static PHP_METHOD(swoole_http_server_coro, handle) {
-CPP);
-        $source = $this->replace($source, <<<'CPP'
-            } else if (sock->errCode == ETIMEDOUT || sock->errCode == SW_ERROR_SSL_BAD_CLIENT) {
-CPP, <<<'CPP'
-            } else if (sock->errCode == ETIMEDOUT || sock->errCode == SW_ERROR_SSL_BAD_CLIENT || sock->errCode == EAGAIN) {
 CPP);
         $contents['ext-src/swoole_http_server_coro.cc'] = $this->http1Input($this->connectionAdmission($source));
         $contents['ext-src/php_swoole_http.h'] = $this->replace(
@@ -302,14 +297,14 @@ CPP);
     RETURN_THROWS();
 }
 
-static PHP_METHOD(swoole_http_server_coro, onAccept) {
+static bool http2_server_send_queued(Http2Session *session) {
 CPP, <<<'CPP'
     RETURN_BOOL(!hs->typeapp_close_failed);
 } catch (const zend::setting::ParseError &) {
     RETURN_THROWS();
 }
 
-static PHP_METHOD(swoole_http_server_coro, onAccept) {
+static bool http2_server_send_queued(Http2Session *session) {
 CPP);
         $source = $this->replace($source, <<<'CPP'
             } else if (sock->errCode == ECANCELED) {

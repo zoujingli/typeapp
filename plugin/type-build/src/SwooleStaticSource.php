@@ -10,7 +10,7 @@ namespace Type\Build;
  */
 final class SwooleStaticSource
 {
-    public const REFERENCE = '814049090dd9ba8000adc6cd09ad09dd3f0c9989';
+    public const REFERENCE = '16a1cec6f3f76f36af59e3d7c2bb0b2631a42a5c';
 
     /**
      * 仅接受固定上游原文；上游为协程驱动提供独立符号并通过同一回归后撤除。
@@ -22,7 +22,7 @@ final class SwooleStaticSource
     public function apply(string $directory): array
     {
         $runtimeSource = null;
-        $runtimeBefore = '7319e162e3646d4c603b5c67e3dbe1b8d8a636966b9fc6691544374a46d285e0';
+        $runtimeBefore = '4066aeb25039dcf4d8a7fad049c95b3a57c3a8312efdfd3bdd66d72a2ae1b14b';
         if (PHP_OS_FAMILY !== 'Windows') {
             $runtime = $directory . '/ext-src/swoole_runtime.cc';
             if (!is_file($runtime) || is_link($runtime) || hash_file('sha256', $runtime) !== $runtimeBefore) {
@@ -51,7 +51,7 @@ CPP;
 
         $declarations = [
             'ext-src/php_swoole_pgsql.h' => [
-                'sha256' => 'c35f53f5f409b051905042426477f0b32903dc18241baa97295ac0477f5382e8',
+                'sha256' => 'dd0d53aad5e5e04c2e9dec28dcaf89c2452c76de3b144bec1dd7a74cc2f67c9d',
                 'guard' => '#define PHP_SWOOLE_PGSQL_H',
                 'symbols' => [
                     '_pdo_pgsql_error', 'pdo_libpq_version', 'pdo_pgsql_cleanup_notice_callback',

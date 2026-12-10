@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "ca04ea8c3d93474715843701910d0f72",
+    "content-hash": "223f60bf46df4c4cac248a3941a5ca6d",
     "packages": [
         {
             "name": "dragonmantank/cron-expression",
@@ -502,10 +502,10 @@
             "dist": {
                 "type": "path",
                 "url": "plugin/type-core",
-                "reference": "f4c8618bb68e99f72d8db1592893307330ac2ab7"
+                "reference": "659b8a9bcb6b5f1eb2c0e893eb5b8833e6cd48f1"
             },
             "require": {
-                "ext-swoole": ">=6.2 <7",
+                "ext-swoole": ">=6.3.1 <7",
                 "php": ">=8.4 <8.6",
                 "psr/http-factory": "^1.1",
                 "psr/http-message": "^2.0",
@@ -907,11 +907,11 @@
             "dist": {
                 "type": "path",
                 "url": "plugin/type-runtime",
-                "reference": "79e34dbdfaae0d9a3afe95ae1109a21a7058aa68"
+                "reference": "b00de32e361b92656b57e183305343fb9818a7bd"
             },
             "require": {
                 "ext-filter": "*",
-                "ext-swoole": ">=6.2 <7",
+                "ext-swoole": ">=6.3.1 <7",
                 "php": ">=8.4 <8.6"
             },
             "type": "library",
@@ -1853,20 +1853,20 @@
         },
         {
             "name": "league/climate",
-            "version": "3.12.0",
+            "version": "3.12.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/thephpleague/climate.git",
-                "reference": "653297fb93b4702f3c02ca9dd662f123208f765c"
+                "reference": "f54b411e2a9670ce4d6264ccf771f8af2e0e40ae"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/thephpleague/climate/zipball/653297fb93b4702f3c02ca9dd662f123208f765c",
-                "reference": "653297fb93b4702f3c02ca9dd662f123208f765c",
+                "url": "https://api.github.com/repos/thephpleague/climate/zipball/f54b411e2a9670ce4d6264ccf771f8af2e0e40ae",
+                "reference": "f54b411e2a9670ce4d6264ccf771f8af2e0e40ae",
                 "shasum": ""
             },
             "require": {
-                "php": "^7.3 || ^8.0",
+                "php": "^8.1",
                 "psr/log": "^1.0 || ^2.0 || ^3.0",
                 "seld/cli-prompt": "^1.0"
             },
@@ -1913,10 +1913,10 @@
             ],
             "support": {
                 "issues": "https://github.com/thephpleague/climate/issues",
-                "source": "https://github.com/thephpleague/climate/tree/3.12.0"
+                "source": "https://github.com/thephpleague/climate/tree/3.12.1"
             },
-            "time": "2026-08-27T08:24:22+00:00",
-            "published-time": "2026-08-27T08:25:39+00:00"
+            "time": "2026-11-22T18:58:23+00:00",
+            "published-time": "2026-11-22T18:59:16+00:00"
         },
         {
             "name": "marcj/topsort",
@@ -2044,16 +2044,16 @@
         },
         {
             "name": "nikic/php-parser",
-            "version": "v5.9.0",
+            "version": "v5.10.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/nikic/PHP-Parser.git",
-                "reference": "9e33da9553fe7786f0962b35f4e4ecf01be89def"
+                "reference": "95d3450d7b8421795182fb4e310aa3c949423fa7"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/nikic/PHP-Parser/zipball/9e33da9553fe7786f0962b35f4e4ecf01be89def",
-                "reference": "9e33da9553fe7786f0962b35f4e4ecf01be89def",
+                "url": "https://api.github.com/repos/nikic/PHP-Parser/zipball/95d3450d7b8421795182fb4e310aa3c949423fa7",
+                "reference": "95d3450d7b8421795182fb4e310aa3c949423fa7",
                 "shasum": ""
             },
             "require": {
@@ -2095,10 +2095,10 @@
             ],
             "support": {
                 "issues": "https://github.com/nikic/PHP-Parser/issues",
-                "source": "https://github.com/nikic/PHP-Parser/tree/v5.9.0"
+                "source": "https://github.com/nikic/PHP-Parser/tree/v5.10.0"
             },
-            "time": "2026-09-13T18:51:52+00:00",
-            "published-time": "2026-09-13T18:53:16+00:00"
+            "time": "2026-11-28T17:47:43+00:00",
+            "published-time": "2026-11-28T17:48:41+00:00"
         },
         {
             "name": "phar-io/manifest",
@@ -4570,16 +4570,16 @@
         },
         {
             "name": "swoole/ide-helper",
-            "version": "6.2.5",
+            "version": "6.3.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/swoole/ide-helper.git",
-                "reference": "7babe0825e72d1b4705fd137621f5eb755e07f12"
+                "reference": "411d6c6ce81e2f878ac9c4895cce5715d6f8b273"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/swoole/ide-helper/zipball/7babe0825e72d1b4705fd137621f5eb755e07f12",
-                "reference": "7babe0825e72d1b4705fd137621f5eb755e07f12",
+                "url": "https://api.github.com/repos/swoole/ide-helper/zipball/411d6c6ce81e2f878ac9c4895cce5715d6f8b273",
+                "reference": "411d6c6ce81e2f878ac9c4895cce5715d6f8b273",
                 "shasum": ""
             },
             "type": "library",
@@ -4596,10 +4596,10 @@
             "description": "IDE help files for Swoole.",
             "support": {
                 "issues": "https://github.com/swoole/ide-helper/issues",
-                "source": "https://github.com/swoole/ide-helper/tree/6.2.5"
+                "source": "https://github.com/swoole/ide-helper/tree/6.3.1"
             },
-            "time": "2026-11-07T03:27:41+00:00",
-            "published-time": "2026-11-07T03:31:14+00:00"
+            "time": "2026-12-07T16:56:31+00:00",
+            "published-time": "2026-12-07T17:00:02+00:00"
         },
         {
             "name": "swoole/phpx",
@@ -4770,7 +4770,7 @@
         },
         {
             "name": "swoole/typephp",
-            "version": "dev-master",
+            "version": "v0.10.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/swoole/typephp.git",
@@ -4799,7 +4799,6 @@
                 "phpunit/phpunit": "^10.4",
                 "swoole/php-nano": "^1.1"
             },
-            "default-branch": true,
             "bin": [
                 "bin/tpc",
                 "bin/tpc.php"
@@ -4824,10 +4823,10 @@
             "description": "TypePHP native AOT compiler",
             "support": {
                 "issues": "https://github.com/swoole/typephp/issues",
-                "source": "https://github.com/swoole/typephp/tree/master"
+                "source": "https://github.com/swoole/typephp/tree/v0.10.1"
             },
             "time": "2026-11-13T07:55:34+00:00",
-            "published-time": "2026-11-13T07:55:46+00:00"
+            "published-time": "2026-11-13T08:12:14+00:00"
         },
         {
             "name": "symfony/console",
@@ -5638,16 +5637,16 @@
         },
         {
             "name": "symfony/polyfill-mbstring",
-            "version": "v1.43.3",
+            "version": "v1.44.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/polyfill-mbstring.git",
-                "reference": "122889ed24dc000165bcbfd77ec412f15cbdfc6a"
+                "reference": "405fab322b57b5de45db8af1b1ef00d2190c8637"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/polyfill-mbstring/zipball/122889ed24dc000165bcbfd77ec412f15cbdfc6a",
-                "reference": "122889ed24dc000165bcbfd77ec412f15cbdfc6a",
+                "url": "https://api.github.com/repos/symfony/polyfill-mbstring/zipball/405fab322b57b5de45db8af1b1ef00d2190c8637",
+                "reference": "405fab322b57b5de45db8af1b1ef00d2190c8637",
                 "shasum": ""
             },
             "require": {
@@ -5699,7 +5698,7 @@
                 "shim"
             ],
             "support": {
-                "source": "https://github.com/symfony/polyfill-mbstring/tree/v1.43.3"
+                "source": "https://github.com/symfony/polyfill-mbstring/tree/v1.44.1"
             },
             "funding": [
                 {
@@ -5719,8 +5718,8 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-10-28T09:35:49+00:00",
-            "published-time": "2026-10-28T10:07:45+00:00"
+            "time": "2026-12-05T12:29:41+00:00",
+            "published-time": "2026-12-05T15:40:28+00:00"
         },
         {
             "name": "symfony/polyfill-php80",
@@ -6364,16 +6363,16 @@
         },
         {
             "name": "symfony/var-dumper",
-            "version": "v8.1.10",
+            "version": "v8.1.12",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/var-dumper.git",
-                "reference": "3412a5af7d34a19515a77890fc804fe8e50d1a4f"
+                "reference": "f681b9e07afd027556e5b1eda96fcad5a27a2b98"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/var-dumper/zipball/3412a5af7d34a19515a77890fc804fe8e50d1a4f",
-                "reference": "3412a5af7d34a19515a77890fc804fe8e50d1a4f",
+                "url": "https://api.github.com/repos/symfony/var-dumper/zipball/f681b9e07afd027556e5b1eda96fcad5a27a2b98",
+                "reference": "f681b9e07afd027556e5b1eda96fcad5a27a2b98",
                 "shasum": ""
             },
             "require": {
@@ -6427,7 +6426,7 @@
                 "dump"
             ],
             "support": {
-                "source": "https://github.com/symfony/var-dumper/tree/v8.1.10"
+                "source": "https://github.com/symfony/var-dumper/tree/v8.1.12"
             },
             "funding": [
                 {
@@ -6447,21 +6446,21 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-10-26T21:55:04+00:00",
-            "published-time": "2026-10-28T18:25:26+00:00"
+            "time": "2026-11-12T10:29:11+00:00",
+            "published-time": "2026-11-25T09:30:09+00:00"
         },
         {
             "name": "symfony/yaml",
-            "version": "v8.1.11",
+            "version": "v8.1.13",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/yaml.git",
-                "reference": "e8266f55160f674f290a5f567cb55e11e21f921b"
+                "reference": "644371830ee15c591d6ee184738723cc58ca3de6"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/yaml/zipball/e8266f55160f674f290a5f567cb55e11e21f921b",
-                "reference": "e8266f55160f674f290a5f567cb55e11e21f921b",
+                "url": "https://api.github.com/repos/symfony/yaml/zipball/644371830ee15c591d6ee184738723cc58ca3de6",
+                "reference": "644371830ee15c591d6ee184738723cc58ca3de6",
                 "shasum": ""
             },
             "require": {
@@ -6504,7 +6503,7 @@
             "description": "Loads and dumps YAML files",
             "homepage": "https://symfony.com",
             "support": {
-                "source": "https://github.com/symfony/yaml/tree/v8.1.11"
+                "source": "https://github.com/symfony/yaml/tree/v8.1.13"
             },
             "funding": [
                 {
@@ -6524,8 +6523,8 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-11-04T08:39:20+00:00",
-            "published-time": "2026-11-04T11:31:03+00:00"
+            "time": "2026-11-27T13:27:33+00:00",
+            "published-time": "2026-11-27T14:50:18+00:00"
         },
         {
             "name": "zoujingli/type-build",
@@ -6533,7 +6532,7 @@
             "dist": {
                 "type": "path",
                 "url": "plugin/type-build",
-                "reference": "e390746b87022e61850fc63cef5f40c7729bcd38"
+                "reference": "f855e20fa599283e9b5ea46efef024ae8d432585"
             },
             "require": {
                 "composer-runtime-api": "^2.2",
@@ -6541,7 +6540,7 @@
                 "nikic/php-parser": "^5.8",
                 "php": ">=8.4 <8.6",
                 "swoole/phpx": "2.9.8",
-                "swoole/typephp": "dev-master",
+                "swoole/typephp": "v0.10.1",
                 "zoujingli/type-runtime": "~1.0.0@dev"
             },
             "bin": [
@@ -6614,7 +6613,6 @@
     "aliases": [],
     "minimum-stability": "dev",
     "stability-flags": {
-        "swoole/typephp": 20,
         "zoujingli/type-build": 20,
         "zoujingli/type-cache": 20,
         "zoujingli/type-core": 20,
@@ -6634,7 +6632,7 @@
     "prefer-lowest": false,
     "platform": {
         "php": ">=8.4 <8.6",
-        "ext-swoole": ">=6.2 <7"
+        "ext-swoole": ">=6.3.1 <7"
     },
     "platform-dev": {},
     "plugin-api-version": "2.11.0"

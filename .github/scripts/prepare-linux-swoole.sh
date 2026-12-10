@@ -49,9 +49,9 @@ task_probe_script="$(mktemp)"
 printf '%s\n' '<?php' \
   'echo (PHP_ZTS' \
   '    && class_exists(\Swoole\Thread::class, false)' \
-  '    && method_exists(\Swoole\Thread::class, "startNative")' \
-  '    && defined(\Swoole\Thread::class . "::NATIVE_ENTRY_ABI")' \
-  '    && constant(\Swoole\Thread::class . "::NATIVE_ENTRY_ABI") === 2) ? "ready" : "missing";' \
+  '    && method_exists(\Swoole\Thread::class, "isAlive")' \
+  '    && method_exists(\Swoole\Thread::class, "join")' \
+  '    && method_exists(\Swoole\Thread::class, "getResult")) ? "ready" : "missing";' \
   >"$task_probe_script"
 set +e
 task_probe="$("${task_php_probe[@]}" "$task_probe_script" 2>"$task_probe_script.err")"

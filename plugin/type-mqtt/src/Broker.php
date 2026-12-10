@@ -1502,7 +1502,7 @@ final class Broker
         $this->forgetNativePrivateKey();
     }
 
-    /** Swoole 6.2 Server::set 不把 ssl_passphrase 写入 SSLContext，加密钥只能先解密成 0600 临时文件。 */
+    /** 当前 Swoole Server::set 配置路径不把 ssl_passphrase 写入 SSLContext，加密钥只能先解密成 0600 临时文件。 */
     private function materializeNativePrivateKey(): string
     {
         $key = @openssl_pkey_get_private((string)file_get_contents($this->options->privateKey), $this->options->privateKeyPassphrase);

@@ -483,7 +483,7 @@ CPP . "\n" . $request;
         $configuration = parent::buildFuncCallConfig();
         // PHPX 2.9.8 的快速路径调用对象钩子后仍未检查 EG(exception)。标准 php::call 已检查
         // 并传播同一异常，也正确清理序列化资源。普通函数和 universal methods 共用此映射。
-        // 上游依据：swoole/phpx@13cf7175 的 include/std/json.h 与 include/std/misc.h。
+        // 上游依据：swoole/phpx@90e6d22a 的 include/std/json.h 与 include/std/misc.h。
         unset($configuration['json_encode'], $configuration['serialize'], $configuration['unserialize']);
         $configuration['func_get_arg']['namedArgs'] = ['position'];
         return $configuration;

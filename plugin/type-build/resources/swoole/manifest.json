@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "swoole": "6.3.0RC1",
+  "swoole": "6.3.1",
   "source": {
     "repository": "https://github.com/swoole/swoole-src",
-    "reference": "814049090dd9ba8000adc6cd09ad09dd3f0c9989",
-    "archive-sha256": "126c61b57c2cf27ff4a9aa6d9bef65ffebb3f6e60826e77c37c5edf1c5b6a19d",
-    "channel": "development-snapshot",
-    "base-tag": "v6.3.0-rc1"
+    "reference": "16a1cec6f3f76f36af59e3d7c2bb0b2631a42a5c",
+    "archive-sha256": "0c5eb790ca61ef236e7f5fbd3249ce9f1a4ea8a30123cb530d2480485f31d1ec",
+    "channel": "stable-release",
+    "base-tag": "v6.3.1"
   },
   "php-abi": {
     "version": "8.5.12",
@@ -15,12 +15,11 @@
     "debug": false,
     "bits": 64
   },
-  "native-entry-abi": 2,
   "patches": {
-    "SwooleThreadSource": "a2d5f273e451394bb114ad5333d25b663c4b780072adcab7257093750cbb8d74",
-    "SwooleHttpSource": "cad84057554cfd383d91467376dabd98690f3fc4eb8a6b31335afa44708e76b1",
+    "SwooleThreadSource": "46b978b9e6c184880a2150304210856806c56d837ace269f24edc62fb4e80ce0",
+    "SwooleHttpSource": "72697fcfbdde71f3febef86f851f0d7c1a7fece90a22e932cffc53d46962ba3d",
     "SwooleWindowsSource": "a52d45fd67c374d6506eccb158268b609277686738113a850cd3bf7b45bd8b3c",
-    "SwooleSocketSource": "eaa79633c214b6e9a211cc242c99c06a3ad5bce6c3f9dc7393596caa84e28d6e"
+    "SwooleSocketSource": "651dc178c94748d2d654bf16cb999cc30a91e26d61352c97c1427e15c9e9ebd0"
   },
   "adapted-sources": {
     "SwooleThreadSource": {
@@ -77,31 +76,31 @@
   "modules": {
     "Darwin-arm64-8.5.12-zts": {
       "file": "macos-arm64/php-8.5.12-zts/swoole.so",
-      "sha256": "e20048a9e585e1fb66df78ce3c0a6a1555167d0a907faa7c3dc81dfe37b572a9",
-      "bytes": 10207200,
+      "sha256": "44d00b9ecbef918c37c51641142795b23a78f9c88051566027021f95107b6d27",
+      "bytes": 9993616,
       "verification": {
         "status": "passed",
         "php": "8.5.12",
         "zts": true,
-        "swoole": "6.3.0RC1",
-        "source": "814049090dd9ba8000adc6cd09ad09dd3f0c9989",
+        "swoole": "6.3.1",
+        "source": "16a1cec6f3f76f36af59e3d7c2bb0b2631a42a5c",
         "platform": "Darwin",
         "architecture": "arm64",
-        "native_entry_abi": 2,
+        "native_entry_abi": null,
         "coroutine_and_sqlite": true,
         "pgsql_connection_failure": true,
-        "sha256": "e20048a9e585e1fb66df78ce3c0a6a1555167d0a907faa7c3dc81dfe37b572a9",
-        "bytes": 10207200
+        "sha256": "44d00b9ecbef918c37c51641142795b23a78f9c88051566027021f95107b6d27",
+        "bytes": 9993616
       },
       "build": {
         "source-commit": "5729204b7cf8713b41e3eca77210c4cbd17b4e46",
-        "source-state": "working-tree",
+        "source-state": "clean-working-tree-rebuild",
         "maintenance-files-sha256": {
           "tools/rebuild-bundled-swoole.sh": "2afb17314a33c26d800d3546c03b3239c6049abdd18d474c755365081112ab13",
           "tools/verify-swoole-module.php": "37feb3c264f399cc94643fd74d5c1e25b429ca140e527a89549601d033f9e820",
-          "plugin/type-build/src/SwooleThreadSource.php": "a2d5f273e451394bb114ad5333d25b663c4b780072adcab7257093750cbb8d74",
-          "plugin/type-build/src/SwooleHttpSource.php": "cad84057554cfd383d91467376dabd98690f3fc4eb8a6b31335afa44708e76b1",
-          "plugin/type-build/src/SwooleSocketSource.php": "eaa79633c214b6e9a211cc242c99c06a3ad5bce6c3f9dc7393596caa84e28d6e"
+          "plugin/type-build/src/SwooleThreadSource.php": "46b978b9e6c184880a2150304210856806c56d837ace269f24edc62fb4e80ce0",
+          "plugin/type-build/src/SwooleHttpSource.php": "72697fcfbdde71f3febef86f851f0d7c1a7fece90a22e932cffc53d46962ba3d",
+          "plugin/type-build/src/SwooleSocketSource.php": "651dc178c94748d2d654bf16cb999cc30a91e26d61352c97c1427e15c9e9ebd0"
         },
         "verification-scope": "module-load-coroutine-sqlite-pgsql-refusal-tls-http-dns-curl-thread-restart",
         "execution": "local-native-arm64",
@@ -185,9 +184,50 @@
             "sha256": "419880e2cc7d1f32a454bf3f0ae735248429917e8a0fa55a10611f97c183f080",
             "responses-per-role": 36
           }
-        }
+        },
+        "module-sha256": "44d00b9ecbef918c37c51641142795b23a78f9c88051566027021f95107b6d27",
+        "module-bytes": 9993616
       }
-    },
+    }
+  },
+  "licenses": {
+    "LICENSES/brotli/LICENSE": "3d180008e36922a4e8daec11c34c7af264fed5962d07924aea928c38e8663c94",
+    "LICENSES/c-ares/LICENSE.md": "460f5e768fda3752ca2169a95df062578a10fb126bfd65f3b9b1a1bed2f84807",
+    "LICENSES/libcurl/COPYING": "2eb469aebc37f20dda0960d9a5b03bfb8c0bb8a9d3fa5be0a356aa02fd0a8673",
+    "LICENSES/libssh2/COPYING": "b773bd396eba8a8c3f0ed2c9254523257fce7272e16c6b70b18cb3aee45b9d01",
+    "LICENSES/openssl@3/LICENSE.txt": "7d5450cb2d142651b8afa315b5f238efc805dad827d91ba367d8516bc9d49e7a",
+    "LICENSES/postgresql/COPYRIGHT": "3d6af92ff8a4c2cdf69afb1cf44edea727922f5cd0cf8b5f72b11cdecac8fdfd",
+    "LICENSES/sqlite/NOTICE.txt": "9c038b38221fa98341cc254a8c127241d52f3033c156f4d7f2d0005072a6683f",
+    "LICENSES/sqlite/sqlite3.h": "919e7f2e8ed1d8f56ac17b412b8971c76aa5d1a879752cc6058f75e7d5910e1d",
+    "LICENSES/swoole/LICENSE": "d0764616053bc4b1bd1e74a26bedd16a04f1bf979ecff92fe77ff114892852ae",
+    "LICENSES/swoole/thirdparty/boost/asm/LICENSE": "c9bff75738922193e67fa726fa225535870d2aa1059f91452c411736284ad566",
+    "LICENSES/swoole/thirdparty/hiredis/COPYING": "dca05ce8fc87a8261783b4aed0deef8becc9350b6aa770bc714d0c1833b896eb",
+    "LICENSES/swoole/thirdparty/llhttp/LICENSE": "ebca854e0134cd256d673627c20499f42577eb74bacf08b9f25b626a73c91277",
+    "LICENSES/swoole/thirdparty/llhttp/LICENSE-MIT": "ebca854e0134cd256d673627c20499f42577eb74bacf08b9f25b626a73c91277",
+    "LICENSES/swoole/thirdparty/nghttp2/COPYING": "6b94f3abc1aabd0c72a7c7d92a77f79dda7c8a0cb3df839a97890b4116a2de2a",
+    "LICENSES/swoole/thirdparty/nghttp2/LICENSE": "ffa41df32d0576b95b72a2ee2026157d553bc099fe8e7f20e4cf3cb72ecca7b1",
+    "LICENSES/swoole/thirdparty/nlohmann/LICENSE.MIT": "c983d69523377819db3c377b390d5644f5ec53bec9b7c4a0f1ed893bb743d045",
+    "LICENSES/swoole/thirdparty/php/LICENSE": "080d0d0cca64181ef8bf1df9fba0c6f0c485f78f79540c479a45b593bb3b33b5",
+    "LICENSES/swoole/thirdparty/php/ssh2/LICENSE": "ac7c56f1e416ce6e60abcf26269395128bc9e5a2e4f3293e5dcc124aac606508",
+    "LICENSES/zlib/LICENSE": "e32ff4e00d9d94930537635291da39e7e612703334bf6fde8c7f1686fe8a45a2",
+    "LICENSES/zstd/LICENSE": "7055266497633c9025b777c78eb7235af13922117480ed5c674677adc381c9d8",
+    "macos-arm64/php-8.5.12-zts/LICENSES/openssl/LICENSE.txt": "7d5450cb2d142651b8afa315b5f238efc805dad827d91ba367d8516bc9d49e7a",
+    "macos-arm64/php-8.5.12-zts/LICENSES/c-ares/LICENSE.md": "460f5e768fda3752ca2169a95df062578a10fb126bfd65f3b9b1a1bed2f84807",
+    "macos-arm64/php-8.5.12-zts/LICENSES/brotli/LICENSE": "3d180008e36922a4e8daec11c34c7af264fed5962d07924aea928c38e8663c94",
+    "macos-arm64/php-8.5.12-zts/LICENSES/postgresql/COPYRIGHT": "3d6af92ff8a4c2cdf69afb1cf44edea727922f5cd0cf8b5f72b11cdecac8fdfd",
+    "macos-arm64/php-8.5.12-zts/LICENSES/sqlite/sqlite3.h": "919e7f2e8ed1d8f56ac17b412b8971c76aa5d1a879752cc6058f75e7d5910e1d",
+    "macos-arm64/php-8.5.12-zts/LICENSES/swoole/LICENSE": "d0764616053bc4b1bd1e74a26bedd16a04f1bf979ecff92fe77ff114892852ae",
+    "macos-arm64/php-8.5.12-zts/LICENSES/swoole/thirdparty/boost/asm/LICENSE": "c9bff75738922193e67fa726fa225535870d2aa1059f91452c411736284ad566",
+    "macos-arm64/php-8.5.12-zts/LICENSES/swoole/thirdparty/hiredis/COPYING": "dca05ce8fc87a8261783b4aed0deef8becc9350b6aa770bc714d0c1833b896eb",
+    "macos-arm64/php-8.5.12-zts/LICENSES/swoole/thirdparty/llhttp/LICENSE": "ebca854e0134cd256d673627c20499f42577eb74bacf08b9f25b626a73c91277",
+    "macos-arm64/php-8.5.12-zts/LICENSES/swoole/thirdparty/llhttp/LICENSE-MIT": "ebca854e0134cd256d673627c20499f42577eb74bacf08b9f25b626a73c91277",
+    "macos-arm64/php-8.5.12-zts/LICENSES/swoole/thirdparty/nghttp2/COPYING": "6b94f3abc1aabd0c72a7c7d92a77f79dda7c8a0cb3df839a97890b4116a2de2a",
+    "macos-arm64/php-8.5.12-zts/LICENSES/swoole/thirdparty/nghttp2/LICENSE": "ffa41df32d0576b95b72a2ee2026157d553bc099fe8e7f20e4cf3cb72ecca7b1",
+    "macos-arm64/php-8.5.12-zts/LICENSES/swoole/thirdparty/nlohmann/LICENSE.MIT": "c983d69523377819db3c377b390d5644f5ec53bec9b7c4a0f1ed893bb743d045",
+    "macos-arm64/php-8.5.12-zts/LICENSES/swoole/thirdparty/php/LICENSE": "080d0d0cca64181ef8bf1df9fba0c6f0c485f78f79540c479a45b593bb3b33b5",
+    "macos-arm64/php-8.5.12-zts/LICENSES/swoole/thirdparty/php/ssh2/LICENSE": "ac7c56f1e416ce6e60abcf26269395128bc9e5a2e4f3293e5dcc124aac606508"
+  },
+  "legacy-modules": {
     "Darwin-arm64-8.5.10-zts": {
       "file": "macos-arm64/php-8.5.10-zts/swoole.so",
       "sha256": "f67a16c06d53ade2a05f5e3646c2f3114d90b756fe54d8159d49950c2e94c6fe",
@@ -649,42 +689,5 @@
         "bytes": 3627520
       }
     }
-  },
-  "licenses": {
-    "LICENSES/brotli/LICENSE": "3d180008e36922a4e8daec11c34c7af264fed5962d07924aea928c38e8663c94",
-    "LICENSES/c-ares/LICENSE.md": "460f5e768fda3752ca2169a95df062578a10fb126bfd65f3b9b1a1bed2f84807",
-    "LICENSES/libcurl/COPYING": "2eb469aebc37f20dda0960d9a5b03bfb8c0bb8a9d3fa5be0a356aa02fd0a8673",
-    "LICENSES/libssh2/COPYING": "b773bd396eba8a8c3f0ed2c9254523257fce7272e16c6b70b18cb3aee45b9d01",
-    "LICENSES/openssl@3/LICENSE.txt": "7d5450cb2d142651b8afa315b5f238efc805dad827d91ba367d8516bc9d49e7a",
-    "LICENSES/postgresql/COPYRIGHT": "3d6af92ff8a4c2cdf69afb1cf44edea727922f5cd0cf8b5f72b11cdecac8fdfd",
-    "LICENSES/sqlite/NOTICE.txt": "9c038b38221fa98341cc254a8c127241d52f3033c156f4d7f2d0005072a6683f",
-    "LICENSES/sqlite/sqlite3.h": "919e7f2e8ed1d8f56ac17b412b8971c76aa5d1a879752cc6058f75e7d5910e1d",
-    "LICENSES/swoole/LICENSE": "d0764616053bc4b1bd1e74a26bedd16a04f1bf979ecff92fe77ff114892852ae",
-    "LICENSES/swoole/thirdparty/boost/asm/LICENSE": "c9bff75738922193e67fa726fa225535870d2aa1059f91452c411736284ad566",
-    "LICENSES/swoole/thirdparty/hiredis/COPYING": "dca05ce8fc87a8261783b4aed0deef8becc9350b6aa770bc714d0c1833b896eb",
-    "LICENSES/swoole/thirdparty/llhttp/LICENSE": "ebca854e0134cd256d673627c20499f42577eb74bacf08b9f25b626a73c91277",
-    "LICENSES/swoole/thirdparty/llhttp/LICENSE-MIT": "ebca854e0134cd256d673627c20499f42577eb74bacf08b9f25b626a73c91277",
-    "LICENSES/swoole/thirdparty/nghttp2/COPYING": "6b94f3abc1aabd0c72a7c7d92a77f79dda7c8a0cb3df839a97890b4116a2de2a",
-    "LICENSES/swoole/thirdparty/nghttp2/LICENSE": "ffa41df32d0576b95b72a2ee2026157d553bc099fe8e7f20e4cf3cb72ecca7b1",
-    "LICENSES/swoole/thirdparty/nlohmann/LICENSE.MIT": "c983d69523377819db3c377b390d5644f5ec53bec9b7c4a0f1ed893bb743d045",
-    "LICENSES/swoole/thirdparty/php/LICENSE": "080d0d0cca64181ef8bf1df9fba0c6f0c485f78f79540c479a45b593bb3b33b5",
-    "LICENSES/swoole/thirdparty/php/ssh2/LICENSE": "ac7c56f1e416ce6e60abcf26269395128bc9e5a2e4f3293e5dcc124aac606508",
-    "LICENSES/zlib/LICENSE": "e32ff4e00d9d94930537635291da39e7e612703334bf6fde8c7f1686fe8a45a2",
-    "LICENSES/zstd/LICENSE": "7055266497633c9025b777c78eb7235af13922117480ed5c674677adc381c9d8",
-    "macos-arm64/php-8.5.12-zts/LICENSES/openssl/LICENSE.txt": "7d5450cb2d142651b8afa315b5f238efc805dad827d91ba367d8516bc9d49e7a",
-    "macos-arm64/php-8.5.12-zts/LICENSES/c-ares/LICENSE.md": "460f5e768fda3752ca2169a95df062578a10fb126bfd65f3b9b1a1bed2f84807",
-    "macos-arm64/php-8.5.12-zts/LICENSES/brotli/LICENSE": "3d180008e36922a4e8daec11c34c7af264fed5962d07924aea928c38e8663c94",
-    "macos-arm64/php-8.5.12-zts/LICENSES/postgresql/COPYRIGHT": "3d6af92ff8a4c2cdf69afb1cf44edea727922f5cd0cf8b5f72b11cdecac8fdfd",
-    "macos-arm64/php-8.5.12-zts/LICENSES/sqlite/sqlite3.h": "919e7f2e8ed1d8f56ac17b412b8971c76aa5d1a879752cc6058f75e7d5910e1d",
-    "macos-arm64/php-8.5.12-zts/LICENSES/swoole/LICENSE": "d0764616053bc4b1bd1e74a26bedd16a04f1bf979ecff92fe77ff114892852ae",
-    "macos-arm64/php-8.5.12-zts/LICENSES/swoole/thirdparty/boost/asm/LICENSE": "c9bff75738922193e67fa726fa225535870d2aa1059f91452c411736284ad566",
-    "macos-arm64/php-8.5.12-zts/LICENSES/swoole/thirdparty/hiredis/COPYING": "dca05ce8fc87a8261783b4aed0deef8becc9350b6aa770bc714d0c1833b896eb",
-    "macos-arm64/php-8.5.12-zts/LICENSES/swoole/thirdparty/llhttp/LICENSE": "ebca854e0134cd256d673627c20499f42577eb74bacf08b9f25b626a73c91277",
-    "macos-arm64/php-8.5.12-zts/LICENSES/swoole/thirdparty/llhttp/LICENSE-MIT": "ebca854e0134cd256d673627c20499f42577eb74bacf08b9f25b626a73c91277",
-    "macos-arm64/php-8.5.12-zts/LICENSES/swoole/thirdparty/nghttp2/COPYING": "6b94f3abc1aabd0c72a7c7d92a77f79dda7c8a0cb3df839a97890b4116a2de2a",
-    "macos-arm64/php-8.5.12-zts/LICENSES/swoole/thirdparty/nghttp2/LICENSE": "ffa41df32d0576b95b72a2ee2026157d553bc099fe8e7f20e4cf3cb72ecca7b1",
-    "macos-arm64/php-8.5.12-zts/LICENSES/swoole/thirdparty/nlohmann/LICENSE.MIT": "c983d69523377819db3c377b390d5644f5ec53bec9b7c4a0f1ed893bb743d045",
-    "macos-arm64/php-8.5.12-zts/LICENSES/swoole/thirdparty/php/LICENSE": "080d0d0cca64181ef8bf1df9fba0c6f0c485f78f79540c479a45b593bb3b33b5",
-    "macos-arm64/php-8.5.12-zts/LICENSES/swoole/thirdparty/php/ssh2/LICENSE": "ac7c56f1e416ce6e60abcf26269395128bc9e5a2e4f3293e5dcc124aac606508"
   }
 }

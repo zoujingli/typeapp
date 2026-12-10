@@ -1,10 +1,10 @@
 # 内置 Swoole 构建输入
 
-当前源码基线为官方 Swoole 6.3 开发快照 `814049090dd9ba8000adc6cd09ad09dd3f0c9989`，运行时字符串为 `6.3.0RC1`，不是正式 6.3.0。项目固定源码提交、归档、补丁输出及模块摘要，不跟随浮动分支。当前 PHP 为 **8.5.12、ZTS、非 debug、64 位**，其他 ABI 不自动混用。
+当前源码基线为官方 Swoole `v6.3.1`，提交 `16a1cec6f3f76f36af59e3d7c2bb0b2631a42a5c`，固定归档 SHA-256 为 `0c5eb790ca61ef236e7f5fbd3249ce9f1a4ea8a30123cb530d2480485f31d1ec`。项目固定源码提交、归档、补丁输出及模块摘要，不跟随浮动分支。当前 PHP 为 **8.5.12、ZTS、非 debug、64 位**，其他 ABI 不自动混用。
 
-截至 2026-11-21，官方稳定版为 Swoole `6.2.6`，`6.3.0-rc2` 仍是预发布版本。本项目继续使用已经适配 `startNative`、`NATIVE_ENTRY_ABI=2`、共享监听和线程生命周期的 `6.3.0RC1` 后续快照。同步 RC2 前必须重新应用适配、重建 PHPX 与各平台模块及静态 SDK，并完成 AOT、无源码运行和目标平台矩阵验收。
+线程适配直接复用 Swoole 的官方 `Thread` 构造器、生命周期方法和 `Thread\Map` 参数复制；HTTP、TLS 及静态 PDO 适配只保留当前上游尚未提供的必要边界。同步版本时必须重新应用适配、重建 PHPX 与各平台模块及静态 SDK，并完成 AOT、无源码运行和目标平台矩阵验收。
 
-当前仅 macOS ARM64 的对应模块已重建，静态链接 OpenSSL 4.1.0、c-ares 1.34.9、Brotli 1.2.1、libpq 17.11 和 SQLite 3.53.4，保留系统 curl、zlib、C++ 与平台库。已验证真实模块加载、协程 SQLite、PostgreSQL 连接拒绝、TLS 半关闭及握手截止/取消、HTTP/HTTPS、DNS、原生 curl 与线程重建。完整应用 AOT、静态单程序、完整依赖闭包及其他平台仍须验收。
+当前可选清单中仅 macOS ARM64 的对应模块已重建，静态链接 OpenSSL 4.1.0、c-ares 1.34.9、Brotli 1.2.1、libpq 17.11 和 SQLite 3.53.4，保留系统 curl、zlib、C++ 与平台库。已验证真实模块加载、协程 SQLite、PostgreSQL 连接拒绝、TLS 半关闭及握手截止/取消、HTTP/HTTPS、DNS、原生 curl 与线程重建。完整应用 AOT、静态单程序、完整依赖闭包及其他平台仍须验收。
 
 | 目录 | 平台与边界 |
 | --- | --- |
@@ -14,7 +14,7 @@
 | `macos-arm64/php-8.5.10-zts/swoole.so` | macOS ARM64，部署目标 15；重建运行 42354619862 |
 | `windows-x64/php-8.5.10-zts/php_swoole.dll` | Windows x64，PHP 官方 VS17 ZTS ABI；重建运行 42354619862 |
 
-表中的 PHP 8.5.10 文件属于历史基线，来自 [重建运行 42354619862](https://github.com/zoujingli/typeapp/actions/runs/42354619862)，保留其 Artifact、源码、依赖及模块身份；它们不能满足当前 PHP 8.5.12 或当前源码适配门禁。安装完整且模块匹配的 `zoujingli/type-build` 后，从组件安装位置校验、复用本地文件，不依赖主仓布局；文件不是 Git LFS 指针。
+表中的 PHP 8.5.10 文件已移入清单的 `legacy-modules`，属于历史基线，来自 [重建运行 42354619862](https://github.com/zoujingli/typeapp/actions/runs/42354619862)，保留其 Artifact、源码、依赖及模块身份；它们不能满足当前 PHP 8.5.12 或当前源码适配门禁，选择器不会把它们作为当前模块返回。安装完整且模块匹配的 `zoujingli/type-build` 后，从组件安装位置校验、复用本地文件，不依赖主仓布局；文件不是 Git LFS 指针。
 
 模块替换后的应用、真实三库与工具链结果统一见[当前平台状态](https://iots.top/#/guide/platforms?id=当前平台状态)，逐项保留源码提交、运行链接和失败后的复验身份。本轮共享模块重建不包含十二个静态单程序重建或跨平台性能对照。
 
@@ -47,7 +47,7 @@ Windows 共享模块已启用 `--enable-swoole-curl`，构建输入固定官方 
 
 ## 来源与依赖
 
-当前基线来自官方 [swoole-src](https://github.com/swoole/swoole-src/tree/814049090dd9ba8000adc6cd09ad09dd3f0c9989)，历史模块的原提交继续记录在各自验证项中。固定归档摘要、模块摘要、适配身份、构建参数和逐平台来源见清单。TypeApp 保留原生线程入口 ABI 2、共享 HTTP 监听和连接/输入准入；删除官方已覆盖的空 UDP 来源与重复构造补丁。TCP、HTTP、WebSocket 客户端开启官方 `ssl_verify_host`；标准 stream hook 尚未映射此选项，仍需最小 IP SAN 兼容适配以保持协程 Redis/mysqlnd 行为，实证和撤除条件见[TCP 说明](https://github.com/zoujingli/typeapp/blob/main/docs/development/tcp-native-io.md#数字-ip-的-tls-校验修正)。上游继续承担线程标准流回收。
+当前基线来自官方 [swoole-src](https://github.com/swoole/swoole-src/tree/16a1cec6f3f76f36af59e3d7c2bb0b2631a42a5c)，历史模块的原提交继续记录在各自验证项中。固定归档摘要、模块摘要、适配身份、构建参数和逐平台来源见清单。TypeApp 复用官方线程入口、生命周期和参数复制，同时保留共享 HTTP 监听、连接/输入准入及必要的 TLS 与 PDO 边界。TCP、HTTP、WebSocket 客户端开启官方 `ssl_verify_host`；标准 stream hook 尚未映射此选项，仍需最小 IP SAN 兼容适配以保持协程 Redis/mysqlnd 行为，实证和撤除条件见[TCP 说明](https://github.com/zoujingli/typeapp/blob/main/docs/development/tcp-native-io.md#数字-ip-的-tls-校验修正)。上游继续承担线程标准流回收。
 
 历史 Linux 模块使用官方 `php:8.5.10-zts-bookworm` 镜像构建，启用线程、sockets、mysqlnd、c-ares、PostgreSQL/SQLite hook、OpenSSL 和原生 cURL。运行需要相容的 libpq、SQLite、c-ares、OpenSSL、libcurl、C++ 与系统库；当前 PHP 8.5.12 的对应模块与完整运行组合仍须重建。
 

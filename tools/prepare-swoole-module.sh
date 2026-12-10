@@ -14,11 +14,11 @@ if [[ "${TYPE_SWOOLE_BUILD_FROM_SOURCE:-0}" != 1 ]]; then
 fi
 : "${RUNNER_TEMP:?需要 runner 临时目录}"
 : "${SWOOLE_CONFIGURE_OPTS:?需要 Swoole 配置选项}"
-# 固定 6.3 开发线的受审提交，运行时报告 6.3.0RC1；不得用浮动分支或发行名称代替源码身份。
-task_reference='814049090dd9ba8000adc6cd09ad09dd3f0c9989'
+# 固定官方 Swoole 6.3.1 提交与归档摘要；不得用浮动分支或未核验发行名称代替源码身份。
+task_reference='16a1cec6f3f76f36af59e3d7c2bb0b2631a42a5c'
 task_archive="$RUNNER_TEMP/swoole-src.tar.gz"
 task_source="$RUNNER_TEMP/swoole-src-$task_reference"
-task_digest='126c61b57c2cf27ff4a9aa6d9bef65ffebb3f6e60826e77c37c5edf1c5b6a19d'
+task_digest='0c5eb790ca61ef236e7f5fbd3249ce9f1a4ea8a30123cb530d2480485f31d1ec'
 task_module="$task_root/.cache/native-modules/swoole.so"
 
 curl --fail --location --silent --show-error \

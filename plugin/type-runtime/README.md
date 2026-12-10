@@ -19,15 +19,13 @@ flowchart LR
 
 Linux x64 / ARM64、macOS ARM64、Windows x64 已在同一源码基线上通过默认原生 CI，包含应用与组件中的作用域、资源归属和会话退役场景。已编译线程、各协议及后台角色仍按具体用例判定，默认矩阵不代表所有组合或容量已通过；源码、SDK 与部署边界见[平台与验收](https://iots.top/#/guide/platforms)。
 
-构建期登记的业务线程通过 `CoroutineRuntime::startThread()` 启动，复用 Swoole Thread 句柄；需要受控 Swoole/PHPX ABI 2、开启 fiber 通知、完整 AOT 入口及调用者显式 join。接入方式、参数预算、线程内协程和失败收尾的实际验证边界见[已编译业务线程](https://github.com/zoujingli/typeapp/blob/main/docs/development/compiled-business-threads.md)。
+构建期登记的业务线程通过 `CoroutineRuntime::startThread()` 启动，直接复用 Swoole 6.3.1 的 `Thread` 构造器和生命周期方法。线程入口必须是构建期登记的内部函数，参数由 Swoole 原生复制，调用方显式调用 `join()` 并在完成后从 `getExitStatus()` 读取业务退出码。TypeApp 编译入口使用官方 `exit()` 提交该退出码，`getResult()` 仅适用于直接使用官方脚本入口并由脚本 `return` 结果的场景。接入方式、参数预算、线程内协程和失败收尾的实际验证边界见[已编译业务线程](https://github.com/zoujingli/typeapp/blob/main/docs/development/compiled-business-threads.md)。
 
-有期限的完成等待使用句柄上的 `joinWithin(0..60000)`，额外检查 TypeApp 私有 `Thread::TYPEAPP_JOIN_ABI=1`。当前内置模块提供该适配，`ThreadSupervisor` 使用它探测完成；它不是上游标准 API。超时仍持有线程和资源，不可提前释放额度；非零等待阻塞 OS 线程，仅用于独立主控。它不替代任务停止、排空或永久阻塞后的进程故障处理，原 `join()` 调用不依赖此能力。
+`startThread($entry, $payload, $socket)` 可选传入一个原生协程 Socket，复用 Swoole 自有的描述符复制；子线程从 `Thread::getArguments()[1]` 取得自己的对象。调用原生复制前会使用官方 `Socket::isClosed()` 检查所有权边界；已关闭 Socket 直接抛出 `Swoole\Exception`，不会创建线程，无法检查状态时抛出 `compiled_thread_socket_unavailable`。调用者负责原对象、各副本及 join，不能共享 PDO 或业务对象；当前用途与候选边界见[HTTP 线程接入](https://github.com/zoujingli/typeapp/blob/main/docs/development/http-native-threads.md)。
 
-`startThread($entry, $payload, $socket)` 可选传入一个原生协程 Socket，复用 Swoole 自有的描述符复制；子线程从 `Thread::getArguments()[1]` 取得自己的对象。该入口额外要求 TypeApp 私有 `Thread::TYPEAPP_SOCKET_ARGUMENT_ABI=1`，缺失时抛出 `compiled_thread_socket_unavailable`，未传 Socket 的原两参数入口不依赖此能力。调用原生复制前会使用官方 `Socket::isClosed()` 检查所有权边界；已关闭 Socket 直接抛出 `Swoole\Exception`，不会创建线程，无法检查状态时抛出 `compiled_thread_socket_unavailable`。调用者负责原对象、各副本及 join，不能共享 PDO 或业务对象；当前用途与候选边界见[HTTP 线程接入](https://github.com/zoujingli/typeapp/blob/main/docs/development/http-native-threads.md)。
+第四参数可传 `Swoole\Thread\Map`。控制 Map 复用 Swoole 原生 ThreadResource，固定在 `getArguments()[2]`；没有 Socket 时保留下标 1 的 `null` 槽位，未传 Map 时保持原参数形状。各线程重新取得自己的 Zend 对象，共享的是原生控制数据；不传容器、PDO 或业务对象。
 
-第四参数可传 `Swoole\Thread\Map`，需要 TypeApp 私有 `TYPEAPP_CONTROL_ARGUMENT_ABI=1`。控制 Map 复用上游原生 ThreadResource，固定在 `getArguments()[2]`；没有 Socket 时下标 1 为 null，未传 Map 时保持旧参数形状。各线程重新取得自己的 Zend 对象，共享的是原生控制数据；不传容器、PDO 或业务对象。
-
-`ThreadSupervisor($maximumThreads, $startupSeconds=10, $progressSeconds=5, $stopSeconds=10)` 以一次 `run($entry, $payloads, $listener=null)` 拥有有限线程组。它要求编译 embed 主线程、原生控制/完成能力及独占事件循环；复用 `ProcessSignals` 和原生 Timer 接收停止与探测完成。`stop()` 幂等撤销组就绪并请求停止，真实 join 后才归还线程额度，`statistics()` 只报告状态、持有、就绪和已 join 数。启动失败或线程异常先收尾其余线程再报告；无法在停止期限内回收时以退出码 `75` 原生终止角色进程，不 detach 或自动重启。Unix 使用 `_Exit`，Windows 使用 `TerminateProcess`，避免 DLL 退出清理再次等待阻塞的线程析构。
+`ThreadSupervisor($maximumThreads, $startupSeconds=10, $progressSeconds=5, $stopSeconds=10)` 以一次 `run($entry, $payloads, $listener=null)` 拥有有限线程组。它要求编译 embed 主线程、原生控制/完成能力及独占事件循环；复用 `ProcessSignals` 和原生 Timer 接收停止与探测完成。`stop()` 幂等撤销组就绪并请求停止，真实 join 后才归还线程额度，`statistics()` 只报告状态、持有、就绪和已 join 数。启动失败或线程异常先收尾其余线程再报告；超过可观察停止期限时以退出码 `75` 原生终止角色进程，不 detach 或自动重启。官方 `join()` 仍是阻塞式回收，最终 C++ TLS 清理没有独立时限。Unix 使用 `_Exit`，Windows 使用 `TerminateProcess`，避免 DLL 退出清理再次等待阻塞的线程析构。
 
 `ProcessSignals` 独占本进程停止通知，不决定业务排空。Unix 使用 PCNTL 的 SIGINT/SIGTERM；Windows CLI 使用 PHP 控制台处理器，embed 使用编译的控制事件桥并由宿主调用 `dispatch()`。Windows 需要可用控制台，只承接 CTRL_C/CTRL_BREAK；关闭窗口、注销和强制终止不保证清理。宿主必须在结束时 `close()`，不能与已持有信号的 HTTP 入口或线程监督器重复注册。
 
@@ -59,15 +57,15 @@ TypeApp 应用的通信与基础并发必须使用 Swoole；线程与协程入�
 
 ## 安装与版本
 
-源码在 [TypeApp 主仓](https://github.com/zoujingli/typeapp/tree/main/plugin/type-runtime)维护，经分发子仓进入 Packagist。以下命令对应 RC19 批次，公开状态以[版本说明](https://iots.top/#/guide/releases)为准；Composer 自动解析传递依赖。
+源码在 [TypeApp 主仓](https://github.com/zoujingli/typeapp/tree/main/plugin/type-runtime)维护，经分发子仓进入 Packagist。以下命令对应 RC20 批次，公开状态以[版本说明](https://iots.top/#/guide/releases)为准；Composer 自动解析传递依赖。
 
 ```sh
 composer config minimum-stability RC
 composer config prefer-stable true
-composer require zoujingli/type-runtime:1.0.0-rc.19
+composer require zoujingli/type-runtime:1.0.0-rc.20
 ```
 
-本页接口对应 RC19，使用同批组件并提交 `composer.lock` 固定实际版本及来源；构建、测试工具放在 `require-dev`。RC 仍为预发布版，验收范围见[版本说明](https://iots.top/#/guide/releases)。RC14 应用继续使用 [RC14 包文档](https://github.com/zoujingli/type-runtime/blob/v1.0.0-rc.14/README.md)，不要混用新版接口。安装和升级核对统一见[版本与接口依据](https://iots.top/#/guide/components?id=版本与接口依据)。
+本页接口对应 RC20，使用同批组件并提交 `composer.lock` 固定实际版本及来源；构建、测试工具放在 `require-dev`。RC 仍为预发布版，验收范围见[版本说明](https://iots.top/#/guide/releases)。RC14 应用继续使用 [RC14 包文档](https://github.com/zoujingli/type-runtime/blob/v1.0.0-rc.14/README.md)，不要混用新版接口。安装和升级核对统一见[版本与接口依据](https://iots.top/#/guide/components?id=版本与接口依据)。
 
 支持带值选项的空格和等号两种形式，以及不带值的开关。选项名由调用者声明；业务输出与退出码由应用入口决定。
 
@@ -130,7 +128,7 @@ function main(int $argc, array $argv): void
 
 ## AOT 与运行要求
 
-参数和作用域辅助接口可以独立使用；HTTP、数据库和 Redis 组件按业务安装。源码开发需满足 Composer 的 `ext-filter` 与 `ext-swoole >=6.2 <7`；业务线程还需要上文的受控 ABI 与完整编译入口。单程序构建将 PHPX、libphp、Swoole 等非系统运行库静态链接，部署机无需逐个安装扩展；系统与服务要求见[环境与依赖](https://iots.top/next/#/guide/environment)。
+参数和作用域辅助接口可以独立使用；HTTP、数据库和 Redis 组件按业务安装。源码开发需满足 Composer 的 `ext-filter` 与 `ext-swoole >=6.3.1 <7`；业务线程还需要上文的受控 ABI 与完整编译入口。单程序构建将 PHPX、libphp、Swoole 等非系统运行库静态链接，部署机无需逐个安装扩展；系统与服务要求见[环境与依赖](https://iots.top/next/#/guide/environment)。
 
 语言与整体编译约定见[TypePHP 0.10.1 基线](https://github.com/zoujingli/typeapp/blob/main/docs/standards/typephp.md)。文中的声明式示例不使用省略实参的回调兼容层；带上下文的闭包必须完整声明参数。
 

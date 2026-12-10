@@ -17,7 +17,7 @@ test -f "$PHP_HOME/lib/libphp.$task_library_extension"
 
 # TypePHP 的线程入口要求 PHPX 带有固定的协程状态隔离和 finalizer 适配。
 # Windows 准备脚本会在解包后执行相同适配；Linux/macOS 也必须在 CMake
-# 读取源码前完成，避免编译出没有 NATIVE_ENTRY_ABI=2 的普通 PHPX。
+# 读取源码前完成，避免编译出缺少官方 Swoole Thread API 的普通 PHPX。
 "$PHP_HOME/bin/php" -n -r '
 require $argv[1] . "/plugin/type-build/src/PhpxThreadSource.php";
 $directory = $argv[2];

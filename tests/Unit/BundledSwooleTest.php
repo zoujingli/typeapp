@@ -22,8 +22,12 @@ final class BundledSwooleTest extends TestCase
         $manifest = json_decode(file_get_contents($directory . '/manifest.json'), true, 32, JSON_THROW_ON_ERROR);
         $machines = ['Darwin-arm64-8.5.12-zts' => 0x100000C, 'Darwin-arm64-8.5.10-zts' => 0x100000C, 'Linux-arm64-8.5.10-zts' => 183,
             'Linux-x64-8.5.10-zts' => 62, 'Windows-x64-8.5.10-zts' => 0x8664];
-        self::assertSame(array_keys($machines), array_keys($manifest['modules']));
-        foreach ($manifest['modules'] as $target => $module) {
+        self::assertSame(['Darwin-arm64-8.5.12-zts'], array_keys($manifest['modules']));
+        self::assertSame(
+            ['Darwin-arm64-8.5.10-zts', 'Linux-arm64-8.5.10-zts', 'Linux-x64-8.5.10-zts', 'Windows-x64-8.5.10-zts'],
+            array_keys($manifest['legacy-modules'] ?? [])
+        );
+        foreach (array_merge($manifest['modules'], $manifest['legacy-modules'] ?? []) as $target => $module) {
             $file = $directory . '/' . $module['file'];
             self::assertSame($module['sha256'], hash_file('sha256', $file), $target);
             $header = file_get_contents($file, false, null, 0, 4096);
@@ -54,6 +58,16 @@ final class BundledSwooleTest extends TestCase
         $relative = 'fixture/php-8.5.10-zts/swoole.so';
         self::assertTrue(mkdir(dirname($directory . '/' . $relative), 0700, true));
         $manifest = json_decode(file_get_contents($root . '/plugin/type-build/resources/swoole/manifest.json'), true, 32, JSON_THROW_ON_ERROR);
+        // 使用当前源码适配身份构造受控模块夹具。入仓模块清单可能保留旧发布资源，
+        // 不能让其历史版本字段决定本测试的正向选择路径。
+        $manifest['swoole'] = '6.3.1';
+        $manifest['source']['reference'] = \Type\Build\SwooleThreadSource::REFERENCE;
+        foreach (['SwooleThreadSource', 'SwooleHttpSource', 'SwooleSocketSource'] as $patch) {
+            $manifest['patches'][$patch] = hash_file('sha256', $root . '/plugin/type-build/src/' . $patch . '.php');
+        }
+        if (PHP_OS_FAMILY === 'Windows') {
+            $manifest['patches']['SwooleWindowsSource'] = hash_file('sha256', $root . '/plugin/type-build/src/SwooleWindowsSource.php');
+        }
         $architecture = match (strtolower(php_uname('m'))) {
             'arm64', 'aarch64' => 'arm64',
             'amd64', 'x86_64', 'x64' => 'x64',

@@ -86,18 +86,14 @@ final class CoroutineRuntime
     public static function startThread(string $entry, string $payload, ?Socket $socket = null, ?Map $control = null): Thread
     {
         self::assertAvailable();
-        if (!class_exists(Thread::class, false) || !method_exists(Thread::class, 'startNative')
-            || !defined('Swoole\Thread::NATIVE_ENTRY_ABI') || constant('Swoole\Thread::NATIVE_ENTRY_ABI') !== 2
-            || !filter_var(ini_get('swoole.enable_fiber_mock'), FILTER_VALIDATE_BOOL)
+        if (!class_exists(Thread::class, false) || !method_exists(Thread::class, 'getArguments')
+            || !method_exists(Thread::class, 'getExitStatus') || !method_exists(Thread::class, 'getResult')
+            || !method_exists(Thread::class, 'join') || !filter_var(ini_get('swoole.enable_fiber_mock'), FILTER_VALIDATE_BOOL)
             || !function_exists('type_app_compiled_thread_has_entry') || !function_exists('type_app_compiled_thread_run')) {
-            throw new TaskException('compiled_thread_unavailable', '业务线程需要已编译入口和受控 Swoole 原生线程扩展');
+            throw new TaskException('compiled_thread_unavailable', '业务线程需要已编译入口和官方 Swoole Thread 扩展');
         }
         if (!\type_app_compiled_thread_has_entry($entry)) {
             throw new TaskException('compiled_thread_unknown', '业务线程入口未登记');
-        }
-        if ($socket !== null && (!defined('Swoole\Thread::TYPEAPP_SOCKET_ARGUMENT_ABI')
-            || constant('Swoole\Thread::TYPEAPP_SOCKET_ARGUMENT_ABI') !== 1)) {
-            throw new TaskException('compiled_thread_socket_unavailable', '业务线程套接字传递需要对应的受控 Swoole 能力');
         }
         if ($socket !== null) {
             // 新版 Swoole 在关闭套接字后仍可能把参数列表交给原生线程；
@@ -110,10 +106,6 @@ final class CoroutineRuntime
                 throw new Exception('cannot pass a closed socket to a native thread');
             }
         }
-        if ($control !== null && (!defined('Swoole\Thread::TYPEAPP_CONTROL_ARGUMENT_ABI')
-            || constant('Swoole\Thread::TYPEAPP_CONTROL_ARGUMENT_ABI') !== 1)) {
-            throw new TaskException('compiled_thread_control_unavailable', '业务线程控制状态需要原生 Map 传递能力');
-        }
         if (strlen($payload) > 1048576) {
             throw new TaskException('compiled_thread_payload_limit', '业务线程启动数据不能超过 1 MiB');
         }
@@ -124,12 +116,14 @@ final class CoroutineRuntime
         if (strlen($message) > 1048576) {
             throw new TaskException('compiled_thread_payload_limit', '业务线程启动数据不能超过 1 MiB');
         }
+        // Swoole 6.3.1 的官方 Thread 构造器支持内部函数入口和原生参数复制。
+        // 保留 null 槽位，确保控制 Map 在子线程参数下标 2，兼容现有入口协议。
         if ($control !== null) {
-            return Thread::startNative('type_app_compiled_thread_run', $message, $socket, $control);
+            return new Thread('type_app_compiled_thread_run', $message, $socket, $control);
         }
         return $socket === null
-            ? Thread::startNative('type_app_compiled_thread_run', $message)
-            : Thread::startNative('type_app_compiled_thread_run', $message, $socket);
+            ? new Thread('type_app_compiled_thread_run', $message)
+            : new Thread('type_app_compiled_thread_run', $message, $socket);
     }
 
     /**
@@ -175,8 +169,8 @@ final class CoroutineRuntime
             throw new TaskException('swoole_required', '协程 I/O 需要原生 Swoole');
         }
         $version = phpversion('swoole');
-        if (!is_string($version) || version_compare($version, '6.2.0', '<') || version_compare($version, '7.0.0', '>=')) {
-            throw new TaskException('swoole_incompatible', '协程 I/O 需要 Swoole >=6.2 <7');
+        if (!is_string($version) || version_compare($version, '6.3.1', '<') || version_compare($version, '7.0.0', '>=')) {
+            throw new TaskException('swoole_incompatible', '协程 I/O 需要 Swoole >=6.3.1 <7');
         }
     }
 

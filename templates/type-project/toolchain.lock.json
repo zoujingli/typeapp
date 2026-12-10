@@ -2,7 +2,7 @@
   "php": "8.5.12",
   "zts": true,
   "typephp": {
-    "version": "dev-master",
+    "version": "0.10.1",
     "reference": "c5599c5c9e8597e7124dd79db94739cabe39c526"
   },
   "phpx": {

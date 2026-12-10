@@ -7,7 +7,7 @@ namespace Type\Build;
 /** 为未接入严格身份选项的 stream hook 延续 IP SAN 校验；匹配仍由官方 OpenSSL 分支承担。 */
 final class SwooleSocketSource
 {
-    public const REFERENCE = '814049090dd9ba8000adc6cd09ad09dd3f0c9989';
+    public const REFERENCE = '16a1cec6f3f76f36af59e3d7c2bb0b2631a42a5c';
 
     /**
      * 官方 stream hook 尚未把 verify_peer_name 映射到 ssl_verify_host，Redis/mysqlnd 仍走旧入口。
@@ -21,7 +21,7 @@ final class SwooleSocketSource
     {
         $file = 'src/network/socket.cc';
         $path = $directory . '/' . $file;
-        $before = 'df69b369fadd27c1436df75d3b0f5e2eb44cf6925f7e94fd4c55b95a79a11a7b';
+        $before = '7d7782fa84eea99e78911c8e08493879529d9850fd3a4dc2024e1e6104f60e20';
         if (!is_file($path) || is_link($path) || hash_file('sha256', $path) !== $before) {
             throw new \RuntimeException('Swoole TLS 适配需要固定原文：' . $file);
         }

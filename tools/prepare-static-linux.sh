@@ -16,7 +16,7 @@ task_redis_enabled=0
 case ",$task_features," in *,redis,*) task_redis_enabled=1 ;; esac
 task_php="$PHP_HOME/bin/php"
 # shellcheck disable=SC2016
-task_swoole_source="$($task_php -n -r '$data=json_decode(file_get_contents($argv[1]), true, 32, JSON_THROW_ON_ERROR); $source=$data["source"] ?? null; if (!is_array($source)) { exit(1); } echo $source["reference"], " ", $source["archive-sha256"];' "$task_root/plugin/type-build/resources/swoole/manifest.json")"
+task_swoole_source="$($task_php -n -r 'require $argv[1]; echo Type\Build\SwooleThreadSource::REFERENCE, " ", Type\Build\SwooleThreadSource::ARCHIVE_SHA256;' "$task_root/plugin/type-build/src/SwooleThreadSource.php")"
 read -r task_swoole_reference task_swoole_archive_sha <<< "$task_swoole_source"
 [[ "$task_swoole_reference" =~ ^[a-f0-9]{40}$ && "$task_swoole_archive_sha" =~ ^[a-f0-9]{64}$ ]] || { echo 'Swoole 清单缺少有效源码身份。' >&2; exit 1; }
 [[ "$("$task_php" -n -r 'echo PHP_VERSION, PHP_ZTS ? " zts" : " nts";')" == '8.5.12 zts' ]] || { echo '需要 PHP 8.5.12 ZTS 构建宿主。' >&2; exit 1; }
