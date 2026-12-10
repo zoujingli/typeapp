@@ -17,7 +17,7 @@
   },
   "patches": {
     "SwooleThreadSource": "c297114803f0ed544a8519778e1eaa799f001f53d7ee611af09e3e467f930194",
-    "SwooleHttpSource": "72697fcfbdde71f3febef86f851f0d7c1a7fece90a22e932cffc53d46962ba3d",
+    "SwooleHttpSource": "0e03f5397d86c17c44c2134664c1aeac5ab8edfe90bc6f4a164aed69bdae765b",
     "SwooleWindowsSource": "a52d45fd67c374d6506eccb158268b609277686738113a850cd3bf7b45bd8b3c",
     "SwooleSocketSource": "651dc178c94748d2d654bf16cb999cc30a91e26d61352c97c1427e15c9e9ebd0"
   },
@@ -43,7 +43,7 @@
     "SwooleHttpSource": {
       "ext-src/swoole_http_server_coro.cc": {
         "before": "f81a3a759fee2a8f8c2d06f7f7502a81c93b2c81b0bd744f2ba1d9285f0776aa",
-        "after": "86cc7d94a7168a17d35cf4c81898de16503637f0533996b888e195923b3918f2"
+        "after": "5efb96479719e7facd1403747ce10a0d282552700fc2d1c8f15bb60205dfaed8"
       },
       "ext-src/stubs/php_swoole_http_server_coro.stub.php": {
         "before": "fa3abfde067cc2a0e7f3d1d7b92045865d8b41ec20244c96a75d7c78835bbe3c",
@@ -68,7 +68,7 @@
   "modules": {
     "Darwin-arm64-8.5.12-zts": {
       "file": "macos-arm64/php-8.5.12-zts/swoole.so",
-      "sha256": "044a78b390dd80cc6f950f347cd9d3a25180f55e54fbba1738a678d8a78b55e8",
+      "sha256": "5c543bec52e51dd951fba254ad0d832adef0d9dd3867f2810e9bfa08cbc7ab41",
       "bytes": 10222960,
       "verification": {
         "status": "passed",
@@ -86,17 +86,17 @@
         ],
         "coroutine_and_sqlite": true,
         "pgsql_connection_failure": true,
-        "sha256": "044a78b390dd80cc6f950f347cd9d3a25180f55e54fbba1738a678d8a78b55e8",
+        "sha256": "5c543bec52e51dd951fba254ad0d832adef0d9dd3867f2810e9bfa08cbc7ab41",
         "bytes": 10222960
       },
       "build": {
-        "source-commit": "eaf2a7100a5576c2b9dc245a1a67a19ef61fe052",
+        "source-commit": "bfd70df9b76858edaafdc98d1f91ddda4537d3aa",
         "source-state": "working-tree-with-recorded-maintenance-digests",
         "maintenance-files-sha256": {
           "tools/rebuild-bundled-swoole.sh": "7abc04bcabafd5737f57a131eb4898394e649952caa8f5af3258b673ebf414f8",
           "tools/verify-swoole-module.php": "e1a81b128e5c4349d301e8a9b540071e92cfb3259a22091fdadce440fbb17435",
           "plugin/type-build/src/SwooleThreadSource.php": "c297114803f0ed544a8519778e1eaa799f001f53d7ee611af09e3e467f930194",
-          "plugin/type-build/src/SwooleHttpSource.php": "72697fcfbdde71f3febef86f851f0d7c1a7fece90a22e932cffc53d46962ba3d",
+          "plugin/type-build/src/SwooleHttpSource.php": "0e03f5397d86c17c44c2134664c1aeac5ab8edfe90bc6f4a164aed69bdae765b",
           "plugin/type-build/src/SwooleSocketSource.php": "651dc178c94748d2d654bf16cb999cc30a91e26d61352c97c1427e15c9e9ebd0"
         },
         "verification-scope": "module-load-coroutine-sqlite-pgsql-refusal-tls-http-dns-curl-thread-restart",
@@ -121,12 +121,12 @@
           "libc++"
         ],
         "static-archives-sha256": {
-          "libpq.a": "9357366b65bdfd5a86a174e11bdafcbb2fbd8a1ab5ee4396874802ed849e3571",
-          "libpgcommon_shlib.a": "53d5cf2ed7368b90ee3e0771fd2ff097e01384a7aaa4ef332ea99fd5480b4367",
-          "libpgport_shlib.a": "7216a36f8324a4c674a395bf5d0f29f0f04029d770cda5eba48c03478ae0251e",
+          "libpq.a": "1eb35f2f856b984098cf445580099d6bb30057cdf86020324f9a4bdda5a91fb4",
+          "libpgcommon_shlib.a": "41aefaca89a3143c19e9f8ab9591e4e4daa49db6595b308c85f22ca770baf1a8",
+          "libpgport_shlib.a": "4635856e7404f87aa480bc4bacea15d9451b690c7e1d8360a9bbaf979fc7a313",
           "libssl.a": "dce8da544a51cba815551cb2d3f1d27f8384d3e79283b202cf4a981bf8ae81fb",
           "libcrypto.a": "5fd6991774672584e059549980954c4dd24191f796c0660d7c1ddb00dfb1d696",
-          "libsqlite3.a": "e89214a6de48dc78cf5f673a84d92d439a9226ecdc5e6ac51a8b56f2a72f4470",
+          "libsqlite3.a": "23e43331333739eb031b1c4557f2dc58881e1906f20cd0a9f68d658eb03ba1fa",
           "libcares.a": "7beada4c5b1c18d1742103fd4134ddb3ca4027f79f7341e18eb5f51bebf89af5",
           "libbrotlienc.a": "793e893fc6683e2a62092cfd4857a1c459d3bb8dc55ebb72734fa98867f7f95c",
           "libbrotlidec.a": "80cdb625c81714cb829acd67333359cc67e828288b74e94ec54355e4aaab9fc3",
@@ -160,7 +160,7 @@
         "behavior-verification": {
           "tls": {
             "passed": true,
-            "sha256": "c31bb5871239fb524989837ba25fd5c6e3510f0d151296540fbedef277e9108f",
+            "sha256": "70a5acb5cb9eb40f85836ce19ecc39a59d7f8043d6309b0348a56ba4e3d91ef5",
             "roles": [
               "first",
               "restart",
@@ -170,7 +170,7 @@
           },
           "http": {
             "passed": true,
-            "sha256": "5b7bd7cbc6346b2a3c417fe46957935122b5571d8611aee8d794d3a02b5cb23a"
+            "sha256": "03b4247e2928f3bf8328ce32a061e7ed33ad429d0973745e72824e0b8c0f7f64"
           },
           "dns": {
             "passed": true,
@@ -182,7 +182,7 @@
             "responses-per-role": 36
           }
         },
-        "module-sha256": "044a78b390dd80cc6f950f347cd9d3a25180f55e54fbba1738a678d8a78b55e8",
+        "module-sha256": "5c543bec52e51dd951fba254ad0d832adef0d9dd3867f2810e9bfa08cbc7ab41",
         "module-bytes": 10222960,
         "macos-arm64-sequoia-bottles": {
           "openssl@4": "6fcbad388ef13f6f9481e91676e2ec1b49f0a3dbd473e838297a3c8850283978",

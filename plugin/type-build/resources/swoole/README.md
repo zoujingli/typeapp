@@ -4,7 +4,7 @@
 
 线程适配直接复用 Swoole 的官方 `Thread` 构造器、生命周期方法和 `Thread\Map` 参数复制；HTTP、TLS 及静态 PDO 适配只保留当前上游尚未提供的必要边界。同步版本时必须重新应用适配、重建 PHPX 与各平台模块及静态 SDK，并完成 AOT、无源码运行和目标平台矩阵验收。
 
-当前可选清单中仅 macOS ARM64 的对应模块已重建，静态链接 OpenSSL 4.1.0、c-ares 1.34.9、Brotli 1.2.1、libpq 17.11 和 SQLite 3.53.4，保留系统 curl、zlib、C++ 与平台库。已验证真实模块加载、协程 SQLite、PostgreSQL 连接拒绝、TLS 半关闭及握手截止/取消、HTTP/HTTPS、DNS、原生 curl 与线程重建。完整应用 AOT、静态单程序、完整依赖闭包及其他平台仍须验收。
+当前可选清单中仅 macOS ARM64 的对应模块已重建，静态链接 OpenSSL 4.1.0、c-ares 1.34.9、Brotli 1.2.1、libpq 17.11 和 SQLite 3.53.4，保留系统 curl、zlib、C++ 与平台库。已验证真实模块加载、协程 SQLite、PostgreSQL 连接拒绝、TLS 半关闭及握手截止/取消、HTTP/HTTPS、DNS、原生 curl 与线程重建。macOS ARM64 的 SQLite 单程序已完成全量 AOT，并连续两次通过无源码部署。共享监听的线程遇到 `EAGAIN` 或 `EWOULDBLOCK` 时会重新进入 Swoole 的 `accept()` 等待下一个连接。待上游支持相同语义并通过该用例后，可移除此处适配。其他平台和数据库 profile 的结果见[平台与验收](https://iots.top/#/guide/platforms)。
 
 | 目录 | 平台与边界 |
 | --- | --- |

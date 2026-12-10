@@ -310,6 +310,11 @@ CPP);
             } else if (sock->errCode == ECANCELED) {
                 http_server_coro_set_error(ZEND_THIS, sock);
 CPP, <<<'CPP'
+            } else if (!Z_ISUNDEF(hs->zlistener)
+                       && (sock->errCode == EAGAIN || sock->errCode == EWOULDBLOCK)) {
+                // Another worker accepted the connection after this listener woke.
+                // The next accept waits on the reactor when the queue is empty.
+                continue;
             } else if (sock->errCode == ECANCELED) {
                 if (!hs->typeapp_close_failed) {
                     http_server_coro_set_error(ZEND_THIS, sock);
