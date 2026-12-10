@@ -8,12 +8,12 @@
 
 ## 当前平台状态
 
-当前 RC20 候选基线仍在工作区准备，尚未创建 `v1.0.0-rc.20` tag；最终代码提交以发布工作流回执为准。Swoole 已升级为官方 `v6.3.1`，其源码适配已完成重放，PHP 8.5.12 ZTS、TypePHP `c5599c5c`、PHPX 2.9.8 的新模块、完整 AOT 和三库运行矩阵仍须按本页范围重新验收；旧版本临时产物不作为新基线证据。可复核的源码和业务范围见[当前 Tenant 重构验收记录](https://github.com/zoujingli/typeapp/blob/main/docs/evidence/tenant-refactor-20261114.md)。
+RC20 tag 固定在 `744a727`，九项原生构建均失败。详见[发布回执](releases.md)。Swoole 已升级为官方 `v6.3.1`，其源码适配已完成重放，PHP 8.5.12 ZTS、TypePHP `c5599c5c`、PHPX 2.9.8 的新模块、完整 AOT 和三库运行矩阵仍须按本页范围重新验收；旧版本临时产物不作为新基线证据。可复核的源码和业务范围见[当前 Tenant 重构验收记录](https://github.com/zoujingli/typeapp/blob/main/docs/evidence/tenant-refactor-20261114.md)。
 
 | 平台 | 当前提交的实际结果 | 当前边界 |
 | --- | --- | --- |
-| macOS ARM64 | 前端类型检查/生产构建、AOT、静态单程序、SQLite/MySQL/PostgreSQL、无源码运行及真实 TLS MQTT 通过 | 已验证范围以验收记录列出的 profile 和场景为准 |
-| Linux x64 / ARM64 | 本轮静态 profile 候选结果仍待同一 Release 工作流回执确认 | 完整应用诊断和 macOS ARM64 附件仍待补齐，不能把 6 个 profile 扩展为完整九 profile 结论 |
+| macOS ARM64 | 三个 profile 在选择 Swoole 模块时失败 | 适配器摘要与入仓清单不符 |
+| Linux x64 / ARM64 | 六个 profile 均在 Swoole 源码适配时失败 | 线程退出片段与上游原文不符 |
 | Windows x64 | 本机没有 Windows runner、PowerShell、PE SDK 和 Windows 数据库 | Windows SDK、PE 构建及三库应用链路未验证 |
 
 当前发布平台/profile 矩阵仍按本页和对应 Actions 回执核对；RC20 尚未创建 GitHub Release，公开附件以最终回执为准。Windows 诊断失败不改变 Linux/macOS 候选范围；历史发布版的四平台记录继续保留在下方，不能作为当前提交的通过证据。

@@ -39,7 +39,7 @@ flowchart LR
 
 组件源码统一在 [TypeApp 主仓](https://github.com/zoujingli/typeapp)的 `plugin/type-*` 维护，再分发到各自的 `zoujingli/type-xxxx` 仓库。第一方内容采用 Apache-2.0，各仓库携带 LICENSE 与 NOTICE；[type-project](https://github.com/zoujingli/type-project) 提供独立应用模板。
 
-15 个组件与应用模板均通过 [Packagist](https://packagist.org/packages/zoujingli/) 提供公共索引。Composer 默认使用该索引，应用只声明自己需要的组件，传递依赖自动解析；无需 SSH 密钥或逐个配置 Git 仓库。当前候选批次为 `1.0.0-rc.20`，主仓尚未创建 RC20 tag；16 个包的公开版本、来源提交和 Packagist 回读仍待 Release 流程完成。`dev-main` 继续作为开发分支，尚无稳定版本。
+15 个组件与应用模板均通过 [Packagist](https://packagist.org/packages/zoujingli/) 提供公共索引。Composer 默认使用该索引，应用只声明自己需要的组件，传递依赖自动解析；无需 SSH 密钥或逐个配置 Git 仓库。当前候选批次为 `1.0.0-rc.20`，主仓已打 tag。原生构建失败后，发布流程跳过了 16 个包的分发和公开消费验收。`dev-main` 继续作为开发分支，尚无稳定版本。
 
 RC20 的组件和模板批次需要在公开 Release 前完成安装、全量 AOT 与三库原生消费核验。维护者通过主仓固定提交分发，子仓 push webhook 通知 Packagist 更新；消费者从默认索引安装并核对本批拆分提交。历史 RC14 的公开消费证据保留，开发分支更新不自动替换已有应用的依赖。
 

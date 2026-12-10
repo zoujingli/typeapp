@@ -19,7 +19,7 @@
 
 ## 当前构建状态
 
-RC20 候选尚未创建 tag 或 GitHub Release，目标为 Linux x64、Linux ARM64、macOS ARM64 × `sqlite`、`mysql`、`pgsql`，共 9 个 profile；Windows x64 当前只保留诊断。实际附件和源码 SHA 以发布工作流完成后的 Release 回执为准。每个程序只包含对应数据库驱动和已启用功能；`DB_DRIVER` 不匹配时在启动或迁移前返回 `runtime_profile_database_mismatch`。每次部署选择一个匹配程序，不能在同一程序中切换数据库。
+RC20 已打 tag，九项原生构建失败，没有发布附件。该轮目标为 Linux x64、Linux ARM64、macOS ARM64 × `sqlite`、`mysql`、`pgsql`，共 9 个 profile；Windows x64 当前只保留诊断。实际附件和源码 SHA 以发布工作流完成后的 Release 回执为准。每个程序只包含对应数据库驱动和已启用功能；`DB_DRIVER` 不匹配时在启动或迁移前返回 `runtime_profile_database_mismatch`。每次部署选择一个匹配程序，不能在同一程序中切换数据库。
 
 | 已实现路径 | 验收与边界 |
 | --- | --- |

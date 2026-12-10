@@ -56,7 +56,7 @@ MQTT 完整规范义务、故障域与容量仍需逐项闭合，详见[实现�
 
 PostgreSQL 已有完整重置后物理 PDO 复用；MySQL、SQLite 当前安全关闭，完整复用仍是待交付能力。逻辑租约复用与物理连接复用不能混称。
 
-RC20 候选提供模型聚合、批量写入、受管时间、关系写入、`firstOrCreate()`、驱动专属 upsert 和 Schema 声明；创建协程 PDO 前检查所选驱动的官方 hook。Linux x64、Linux ARM64 与 macOS ARM64 的候选程序仍待同一 Release 工作流回执，完整三平台九 profile 不能使用历史 RC14 结果替代。MySQL/SQLite 完整会话重置复用继续保留专项。具体[能力边界](database.md#常用能力边界)与 [ORM 补齐顺序](roadmap.md#orm-补齐顺序)分别说明现有入口和验收要求。
+RC20 候选提供模型聚合、批量写入、受管时间、关系写入、`firstOrCreate()`、驱动专属 upsert 和 Schema 声明；创建协程 PDO 前检查所选驱动的官方 hook。RC20 九项原生构建均失败。MySQL/SQLite 完整会话重置复用继续保留专项。具体[能力边界](database.md#常用能力边界)与 [ORM 补齐顺序](roadmap.md#orm-补齐顺序)分别说明现有入口和验收要求。
 
 ## 后台任务与通用服务
 
@@ -77,11 +77,11 @@ Redis 服务只由实际使用它的应用准备，不是所有 TypeApp 应用�
 | 现有入口 | 必须验证的行为 |
 | --- | --- |
 | `type-build`、TypePHP 与锁文件 | 生产输入完整、原生 ABI 匹配、摘要一致；明确拒绝缺失或篡改的构建资源 |
-| 单程序交付与运行校验 | RC20 候选按 Linux x64、Linux ARM64、macOS ARM64 各自完成三库隔离部署；Windows 仅诊断，非系统运行库静态链接，普通启动不释放；配置与持久数据独立维护 |
+| 单程序交付与运行校验 | 发布要求 Linux x64、Linux ARM64、macOS ARM64 各自完成三库隔离部署；Windows 仅诊断，非系统运行库静态链接，普通启动不释放；配置与持久数据独立维护 |
 | `type-testing`、独立消费者与平台 CI | 公开接口、真实三库和协议、故障与资源释放；结果绑定准确产物身份 |
 | 性能与容量验证 | 固定负载多轮测量，记录吞吐、尾延迟、错误及资源占用 |
 
-RC20 尚未创建 GitHub Release，完整三平台九 profile 矩阵及发布门禁仍待完成。安装方式见[版本安装](releases.md)。平台的实际范围和工具链结果见[平台与验收](platforms.md)，其余能力缺口与实施优先顺序见[实现规划](roadmap.md#推进顺序)。
+RC20 尚未创建 GitHub Release，此次九项原生构建均失败。安装方式见[版本安装](releases.md)。平台的实际范围和工具链结果见[平台与验收](platforms.md)，其余能力缺口与实施优先顺序见[实现规划](roadmap.md#推进顺序)。
 
 ## 运行能力 profile
 

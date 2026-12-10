@@ -27,7 +27,7 @@
   </div>
 </section>
 
-> **交付一个主程序文件，配置独立维护，启动不释放运行库。** 当前工作区正在准备 `v1.0.0-rc.20` 候选，尚未创建该版本 tag 或 GitHub Release。发布候选目标为三平台 × 三个数据库 profile，共 9 个静态单程序；Windows x64 只保留诊断，不生成 RC 附件。部署端无需安装 PHP、Swoole、Composer 或 Node.js；发布前按[版本发布](guide/releases.md)确认实际附件，使用前按[构建与部署](guide/deployment.md)核对系统基线与所需业务服务。
+> **交付一个主程序文件，配置独立维护，启动不释放运行库。** `v1.0.0-rc.20` 已打 tag，九项原生构建均失败。可下载的预发布版仍为 RC19。发布候选目标为三平台 × 三个数据库 profile，共 9 个静态单程序；Windows x64 只保留诊断，不生成 RC 附件。部署端无需安装 PHP、Swoole、Composer 或 Node.js；发布前按[版本发布](guide/releases.md)确认实际附件，使用前按[构建与部署](guide/deployment.md)核对系统基线与所需业务服务。
 
 <div class="feature-grid">
   <div><span class="feature-number">01 / DEVELOP</span><h2>按业务组合</h2><p>路由、模型、通信与任务，<br>通过组件形成应用。</p></div>

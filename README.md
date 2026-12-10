@@ -4,7 +4,7 @@ TypeApp 是面向原生交付的 PHP 应用框架。用 PHP 编写业务，按�
 
 框架提供通信、数据、任务与资源管理能力。Swoole 作为内置原生运行库提供网络与并发支持，由构建流程管理并随应用交付，无需在部署端单独安装。TypePHP 和 Composer 用于构建，业务请求不依赖它们。
 
-**交付一个主程序文件，配置使用环境变量或外置文件，启动不释放运行库。** 当前工作区正在准备 `v1.0.0-rc.20` 候选，尚未创建该版本 tag 或 GitHub Release。目标矩阵为 Linux x64、Linux ARM64、macOS ARM64 × `sqlite`、`mysql`、`pgsql`，共 9 个发布 profile；Windows x64 仅保留诊断，不生成本 RC 附件。发布前不得按 RC20 下载或安装，候选范围见[版本安装](docs/guide/releases.md)，系统基线与业务服务要求见[环境与依赖](docs/guide/environment.md)。
+**交付一个主程序文件，配置使用环境变量或外置文件，启动不释放运行库。** `v1.0.0-rc.20` 已打 tag，九项原生构建均失败。可下载的预发布版仍为 RC19。目标矩阵为 Linux x64、Linux ARM64、macOS ARM64 × `sqlite`、`mysql`、`pgsql`，共 9 个发布 profile；Windows x64 仅保留诊断，不生成本 RC 附件。发布前不得按 RC20 下载或安装，候选范围见[版本安装](docs/guide/releases.md)，系统基线与业务服务要求见[环境与依赖](docs/guide/environment.md)。
 
 文档站：[iots.top](https://iots.top)。新业务从 `type-project` 创建；主仓附带的物联中心展示框架如何组成业务产品。也可以访问[在线 Demo](https://demo.iots.top)，使用页面公布的演示身份体验物联中心；Demo 是独立部署，版本、数据和账号以站点实际状态为准，不代表当前 RC20 候选已公开。正式安装不会预置通用账号或默认口令。
 
@@ -30,7 +30,7 @@ TypePHP 的编译流程和输入边界见[TypePHP 全量编译](docs/guide/typep
 
 构建组件另附 Linux x64 / ARM64、macOS ARM64、Windows x64 的 Swoole 共享模块，用于开发及共享库回归；生产单程序使用静态 SDK。当前源码与适配器固定官方 Swoole `v6.3.1`，提交为 `16a1cec6f3f76f36af59e3d7c2bb0b2631a42a5c`，归档 SHA-256 为 `0c5eb790ca61ef236e7f5fbd3249ce9f1a4ea8a30123cb530d2480485f31d1ec`。共享模块只有在使用同一源码身份完成重建并更新清单后才可计入发布矩阵，模块重建进度见[构建输入](plugin/type-build/resources/swoole/README.md)。基础需求和已有入口见[基础能力](docs/guide/capabilities.md)，未完成项见[实现规划](docs/guide/roadmap.md)。
 
-RC20 的候选证据按平台和 profile 单独记录。Linux x64 与 Linux ARM64 的静态 profile 结果仍需以本轮 Release 工作流回执确认，macOS ARM64 已完成本地 AOT、三库管理链路和真实 TLS MQTT 验证但尚未形成公开附件，Windows 仅保留诊断。历史 RC14 的四平台、十二程序结果保留在[升级验收记录](docs/evidence/typephp-upgrade-0.9.4.md)，不能继承为 RC20 的通过结论。
+RC20 的候选证据按平台和 profile 单独记录。两个 Linux 架构的六项构建和 macOS ARM64 的三项构建均失败，未封存单程序。Windows 仅保留诊断。历史 RC14 的四平台、十二程序结果保留在[升级验收记录](docs/evidence/typephp-upgrade-0.9.4.md)，不能继承为 RC20 的通过结论。
 
 ## 快速开始
 
