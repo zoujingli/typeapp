@@ -6,24 +6,24 @@
 
 每个“平台 × profile”下载一个可执行文件，外置配置独立维护。PHP、PHPX、Swoole 等非系统原生库已静态链接，普通启动不释放运行库。历史 RC7 的目录归档与旧标签保持原样，其使用方式和验收身份保留在[历史记录](https://github.com/zoujingli/typeapp/blob/main/docs/evidence/rc-release-20260926.md)。
 
-RC21 的 macOS 三项候选验收失败，未创建 Release。RC22 修复设备认证和旧凭据撤销时的客户作用域，并按封存清单恢复重建材料。RC22 的九份对照回执显示程序比 RC14 完整基线大 16.7% 至 22.6%。两种 Linux 架构取自 Actions，macOS 取自同标签的本地验收。RC23 将各平台的实测增量和原因纳入版本配置，封存时仍逐个比较最终附件。本轮候选为 **RC23**，尚未公开程序附件；Windows 原生工作流保留为诊断。Release 创建后只选择其中已公开且匹配的平台与数据库程序；RC14 的源码、标签和验收结论保持原身份。
+RC21 的 macOS 三项候选验收失败，未创建 Release。RC22 修复设备认证和旧凭据撤销时的客户作用域，并按封存清单恢复重建材料。RC22 的九份对照回执显示程序比 RC14 完整基线大 16.7% 至 22.6%。两种 Linux 架构取自 Actions，macOS 取自同标签的本地验收。RC23 的九个程序通过原生验收并封存，15 个组件完成标签分发。独立消费任务未能加载与 Linux x64 PHP 8.5.12 ZTS 匹配的 Swoole，模板和主仓 Release 未公开。RC24 在 Linux 消费任务中用同一 SDK 编译锁定的 Swoole 源码。[RC23 发布回执](https://github.com/zoujingli/typeapp/actions/runs/48531641818)。本轮候选为 **RC24**，尚未公开程序附件；Windows 原生工作流保留为诊断。Release 创建后只选择其中已公开且匹配的平台与数据库程序；RC14 的源码、标签和验收结论保持原身份。
 
-RC15 的独立脚手架安装存在测试来源的版本声明冲突，Windows 教程还暴露了普通 embed 停服时类元数据提前释放的问题，未公开 Release。其标签保留原提交；修复后的模板消费与后续验收使用 RC23，不移动旧标签。生命周期修复及回归边界见[TypePHP 基线](https://github.com/zoujingli/typeapp/blob/main/docs/standards/typephp.md#embed-请求与模块生命周期)。
+RC15 的独立脚手架安装存在测试来源的版本声明冲突，Windows 教程还暴露了普通 embed 停服时类元数据提前释放的问题，未公开 Release。其标签保留原提交；修复后的模板消费与后续验收使用 RC24，不移动旧标签。生命周期修复及回归边界见[TypePHP 基线](https://github.com/zoujingli/typeapp/blob/main/docs/standards/typephp.md#embed-请求与模块生命周期)。
 
-RC16 被 Windows 的配置及声明生成契约检查和 PostgreSQL 教程投递验收阻止，未公开 Release。已修正生成路径身份、测试中的环境变量删除和快照链接夹具；教程改为沿用标准 Outbox 租约，避免领取和登记尚未完成就过期，依据见[租约诊断记录](https://github.com/zoujingli/typeapp/blob/main/docs/evidence/windows-tutorial-lease-20261016.md)。后续使用 RC23 重新完整验收，RC16 标签保持原源码。
+RC16 被 Windows 的配置及声明生成契约检查和 PostgreSQL 教程投递验收阻止，未公开 Release。已修正生成路径身份、测试中的环境变量删除和快照链接夹具；教程改为沿用标准 Outbox 租约，避免领取和登记尚未完成就过期，依据见[租约诊断记录](https://github.com/zoujingli/typeapp/blob/main/docs/evidence/windows-tutorial-lease-20261016.md)。后续使用 RC24 重新完整验收，RC16 标签保持原源码。
 
-RC17 的十二个单程序和十二组教程候选已通过，但 Windows 完整串行任务达到两小时总时限，最后的 PostgreSQL 步骤被取消，未公开 Release。进入该步骤前已用时约 116 分钟；相同源码的独立应用复验中该步骤需要约 15 分钟。CI 总预算调整为三小时，单项编译与业务期限继续由验收入口约束；后续使用 RC23 完整复验，RC17 标签保持原身份。依据见[Windows 总预算记录](https://github.com/zoujingli/typeapp/blob/main/docs/evidence/windows-ci-budget-20261016.md)。
+RC17 的十二个单程序和十二组教程候选已通过，但 Windows 完整串行任务达到两小时总时限，最后的 PostgreSQL 步骤被取消，未公开 Release。进入该步骤前已用时约 116 分钟；相同源码的独立应用复验中该步骤需要约 15 分钟。CI 总预算调整为三小时，单项编译与业务期限继续由验收入口约束；后续使用 RC24 完整复验，RC17 标签保持原身份。依据见[Windows 总预算记录](https://github.com/zoujingli/typeapp/blob/main/docs/evidence/windows-ci-budget-20261016.md)。
 
-## 从历史 RC14 迁移到 RC23
+## 从历史 RC14 迁移到 RC24
 
-RC23 收入共同装配、Model 操作完善、原 Service 声明转换、通信修复及只读演示环境。升级前备份配置和数据，核对以下变化：
+RC24 收入共同装配、Model 操作完善、原 Service 声明转换、通信修复及只读演示环境。升级前备份配置和数据，核对以下变化：
 
 | 范围 | 升级操作 |
 | --- | --- |
 | 运行环境 | 将 `APP_ENV=development/production` 改为 `dev/prod`；演示站使用 `demo`。旧值和未知值会被拒绝，`prod/demo` 不开启调试 |
 | 只读演示 | 保留原账号体系，允许普通登录、退出和查询；其他匹配写路由返回 `403 demo_readonly`。CLI 同时拒绝业务消费、调度和维护写入；安装升级须停服切到维护环境 |
 | 事务与缓存声明 | 删除 `operations.classes`，调用原 Service 类型，通过标准准备入口加载本代转换结果。活动事务内 Cacheable 不使用共享缓存，CacheEvict 等待同数据源最外层确认提交 |
-| 组件与模板 | 统一选择 RC23 并提交锁文件；新模板已固定完整第一方版本闭包，驱动选择不会回填开发约束 |
+| 组件与模板 | 统一选择 RC24 并提交锁文件；新模板已固定完整第一方版本闭包，驱动选择不会回填开发约束 |
 | 物联中心已有数据 | 当前 Platform/System/Center 仅支持全新空库安装；旧安装会因安装身份或 schema 版本不兼容而拒绝接入，不执行隐式数据转换。需要保留数据时先备份并按现场迁移方案导出，再在新空库安装。 |
 
 环境以[运行环境](environment.md#运行环境)为准，声明转换见[操作声明](https://github.com/zoujingli/typeapp/blob/main/docs/development/operations.md)，数据及页面更新顺序见[构建与部署](deployment.md)。HTTP 客户端新增显式压缩头和作用域预算支持；WebSocket 新增握手信息、控制帧观察及关闭提交结果。协议边界见[type-core](plugins/type-core.md)，不把这些接口理解为自动重试、自动解压或新的设备协议。
@@ -51,7 +51,7 @@ flowchart TB
 
 当前架构的最终候选执行真实 MQTT 授权、设备注册、应用逐设备原始通信及维护调度，逐项记录同一程序摘要和日志摘要；业务回归与无源码隔离部署分别留证。旧版本的告警通知和导出验收保持历史身份，不计入新架构的能力清单。Windows 的 Redis 测试服务来自固定摘要的 Cygwin 构建，仅用于 Actions 专用实例，不安装为系统服务、不进入部署程序，也不构成 Redis 官方原生 Windows 支持声明。设备持久 MQTT 的 PostgreSQL 同步语义仍按既有完整业务门禁验证，普通 MQTT 授权测试不替代该语义。
 
-候选门禁要求每个数据库 profile 使用同一程序通过 Demo 只读、全新空库安装和旧安装拒绝。RC23 不把历史 RC14 非空库升级结果作为当前通过条件；需要保留旧数据时由现场单独备份和迁移，不能由程序隐式转换。PostgreSQL 候选另外执行双节点撤权转配和内部存储只读。回执缺失、程序摘要不同或旧版基线不符均阻止封存，不能用另一个程序的通过记录补齐。各平台实际结果以当次 Actions 回执为准。
+候选门禁要求每个数据库 profile 使用同一程序通过 Demo 只读、全新空库安装和旧安装拒绝。RC24 不把历史 RC14 非空库升级结果作为当前通过条件；需要保留旧数据时由现场单独备份和迁移，不能由程序隐式转换。PostgreSQL 候选另外执行双节点撤权转配和内部存储只读。回执缺失、程序摘要不同或旧版基线不符均阻止封存，不能用另一个程序的通过记录补齐。各平台实际结果以当次 Actions 回执为准。
 
 发布工作流验收九个最终静态程序。Linux 两种架构调用 `static-linux.yml`，macOS 调用 `native-macos.yml` 的 `single-program` 范围，均使用同一提交及前端清单。每项先验证静态 SDK，再全量编译程序，用同一文件验证对应数据库的无源码部署、业务行为和系统服务生命周期。分发前还要核对九份回执的源码、执行轮次、程序和重建材料摘要。其他诊断矩阵可独立运行。
 
@@ -61,7 +61,7 @@ flowchart TB
 
 ## 下载程序
 
-RC23 Release 尚未创建。Release 创建后，下载页将列出与平台和数据库匹配的程序、`SHA256SUMS` 和 `release-manifest.json`；当前不要从 RC23 下载地址获取文件。历史版本的附件名称和摘要不变。
+RC24 Release 尚未创建。Release 创建后，下载页将列出与平台和数据库匹配的程序、`SHA256SUMS` 和 `release-manifest.json`；当前不要从 RC24 下载地址获取文件。历史版本的附件名称和摘要不变。
 
 选择与操作系统、CPU、系统库基线和数据库匹配的附件，具体要求见[平台与验收](platforms.md)。文件名中的版本不带前缀 `v`：
 
@@ -79,7 +79,7 @@ GitHub 自动生成的 `Source code` 归档是源码下载入口，部署时无�
 
 ```bash
 set -eu
-release_version="${TYPEAPP_RELEASE_VERSION:-1.0.0-rc.23}"
+release_version="${TYPEAPP_RELEASE_VERSION:-1.0.0-rc.24}"
 release_base="https://github.com/zoujingli/typeapp/releases/download/v${release_version}"
 release_program="typeapp-iot-${release_version}-linux-x64-sqlite"
 curl --fail --location --output "$release_program" "$release_base/$release_program"
@@ -113,10 +113,10 @@ mv "$release_program" app
 
 ## Composer 按版本安装
 
-组件与通用模板不包含物联中心前端。RC23 模板在发布前固定第一方生产及开发依赖；发布门禁会从默认 Packagist 核对 16 个包的准确版本和来源提交。下面以 SQLite 独立应用为例，版本公开后执行：
+组件与通用模板不包含物联中心前端。RC24 模板在发布前固定第一方生产及开发依赖；发布门禁会从默认 Packagist 核对 16 个包的准确版本和来源提交。下面以 SQLite 独立应用为例，版本公开后执行：
 
 ```bash
-composer create-project --no-install --no-plugins --no-scripts zoujingli/type-project my-app 1.0.0-rc.23
+composer create-project --no-install --no-plugins --no-scripts zoujingli/type-project my-app 1.0.0-rc.24
 cd my-app
 php configure.php sqlite
 composer install --no-plugins --no-scripts
@@ -125,7 +125,7 @@ php dev.php check
 
 改用 MySQL 或 PostgreSQL 时，在首次安装前选择 `configure.php mysql` 或 `configure.php pgsql`，脚本会替换单一驱动包并保留本批版本约束。所选数据库服务和开发 PDO 扩展也须准备，见[环境与依赖](environment.md)。
 
-RC23 模板已经固定完整第一方依赖闭包，无需再次手工声明每个包。新增组件也应选择本批准确版本。`minimum-stability RC` 允许解析候选依赖，不表示 RC 已稳定。安装后可核对实际版本和来源：
+RC24 模板已经固定完整第一方依赖闭包，无需再次手工声明每个包。新增组件也应选择本批准确版本。`minimum-stability RC` 允许解析候选依赖，不表示 RC 已稳定。安装后可核对实际版本和来源：
 
 ```bash
 composer show 'zoujingli/type-*'
@@ -170,7 +170,7 @@ git push origin "$release_tag"
 需要补齐既有候选时，使用原版本重试，不创建或移动标签：
 
 ```bash
-gh workflow run release.yml --ref v1.0.0-rc.23 -f version=v1.0.0-rc.23
+gh workflow run release.yml --ref v1.0.0-rc.24 -f version=v1.0.0-rc.24
 ```
 
 候选尚未封存时，重新执行完整工作流，不要把不同运行轮次的零散平台结果拼为一次验收。候选草稿已存在时，工作流复用原运行的验收和已保存附件。恢复封存候选时，按清单中的平台和数据库 profile 从原 Actions artifact 逐项取回重建包，核对字节数与 SHA-256。缺少任何一项、证据过期或摘要不同都会停止发布。

@@ -4,9 +4,9 @@ TypeApp 是面向原生交付的 PHP 应用框架。用 PHP 编写业务，按�
 
 框架提供通信、数据、任务与资源管理能力。Swoole 作为内置原生运行库提供网络与并发支持，由构建流程管理并随应用交付，无需在部署端单独安装。TypePHP 和 Composer 用于构建，业务请求不依赖它们。
 
-**交付一个主程序文件，配置使用环境变量或外置文件，启动不释放运行库。** 开发阶段已在 macOS ARM64 验证 SQLite 无源码部署和 PostgreSQL 双节点 MQTT 转配。可下载的预发布版仍为 RC19。目标矩阵为 Linux x64、Linux ARM64、macOS ARM64 × `sqlite`、`mysql`、`pgsql`，共 9 个发布 profile；Windows x64 仅保留诊断，不生成本 RC 附件。发布前不得按 RC23 下载或安装，候选范围见[版本安装](docs/guide/releases.md)，系统基线与业务服务要求见[环境与依赖](docs/guide/environment.md)。
+**交付一个主程序文件，配置使用环境变量或外置文件，启动不释放运行库。** 开发阶段已在 macOS ARM64 验证 SQLite 无源码部署和 PostgreSQL 双节点 MQTT 转配。可下载的预发布版仍为 RC19。目标矩阵为 Linux x64、Linux ARM64、macOS ARM64 × `sqlite`、`mysql`、`pgsql`，共 9 个发布 profile；Windows x64 仅保留诊断，不生成本 RC 附件。发布前不得按 RC24 下载或安装，候选范围见[版本安装](docs/guide/releases.md)，系统基线与业务服务要求见[环境与依赖](docs/guide/environment.md)。
 
-文档站：[iots.top](https://iots.top)。新业务从 `type-project` 创建；主仓附带的物联中心展示框架如何组成业务产品。也可以访问[在线 Demo](https://demo.iots.top)，使用页面公布的演示身份体验物联中心；Demo 是独立部署，版本、数据和账号以站点实际状态为准，不代表当前 RC23 候选已公开。正式安装不会预置通用账号或默认口令。
+文档站：[iots.top](https://iots.top)。新业务从 `type-project` 创建；主仓附带的物联中心展示框架如何组成业务产品。也可以访问[在线 Demo](https://demo.iots.top)，使用页面公布的演示身份体验物联中心；Demo 是独立部署，版本、数据和账号以站点实际状态为准，不代表当前 RC24 候选已公开。正式安装不会预置通用账号或默认口令。
 
 ## 从开发到运行
 
@@ -34,14 +34,14 @@ RC20 的候选证据按平台和 profile 单独记录。两个 Linux 架构的�
 
 ## 快速开始
 
-开发机准备 PHP `>=8.4 <8.6`、Composer、匹配的 Swoole 和所选 PDO 扩展，具体分工见[环境与依赖](docs/guide/environment.md)。[版本安装示例](docs/guide/releases.md#composer-按版本安装)与当前教程已准备为 RC23，待该版本公开后创建 `my-app`，选择数据库并安装同批组件，然后在应用根目录执行：
+开发机准备 PHP `>=8.4 <8.6`、Composer、匹配的 Swoole 和所选 PDO 扩展，具体分工见[环境与依赖](docs/guide/environment.md)。[版本安装示例](docs/guide/releases.md#composer-按版本安装)与当前教程已准备为 RC24，待该版本公开后创建 `my-app`，选择数据库并安装同批组件，然后在应用根目录执行：
 
 ```bash
 php dev.php help
 php dev.php check
 ```
 
-安装后提交应用的 `composer.lock`，固定实际依赖版本。[连续目录教程](docs/guide/tutorial.md)从同一 RC23 批次创建第二模块，再演练缓存、事件、Outbox、队列与调度；已有 RC14 应用继续使用原 tag 的说明，升级差异见[版本说明](docs/guide/releases.md#从历史-rc14-迁移到-rc23)。生产构建还须准备目标平台的静态 SDK，按[构建与部署](docs/guide/deployment.md)执行 `composer build`。
+安装后提交应用的 `composer.lock`，固定实际依赖版本。[连续目录教程](docs/guide/tutorial.md)从同一 RC24 批次创建第二模块，再演练缓存、事件、Outbox、队列与调度；已有 RC14 应用继续使用原 tag 的说明，升级差异见[版本说明](docs/guide/releases.md#从历史-rc14-迁移到-rc24)。生产构建还须准备目标平台的静态 SDK，按[构建与部署](docs/guide/deployment.md)执行 `composer build`。
 
 本地模板与 Git tag 创建方式见[快速开始](docs/guide/quickstart.md)。`dev-main` 跟进子仓开发分支，不一定与当前 RC 相同；按版本安装才能复现本批次。
 

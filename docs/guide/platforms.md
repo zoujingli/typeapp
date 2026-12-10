@@ -8,19 +8,19 @@
 
 ## 当前平台状态
 
-RC23 使用 PHP 8.5.12 ZTS、Swoole 6.3.1、TypePHP 0.10.1 和 PHPX 2.9.8。RC20 的九项原生构建失败，RC21 的 macOS 三项候选验收失败，具体原因保存在[发布回执](releases.md)。
+RC24 使用 PHP 8.5.12 ZTS、Swoole 6.3.1、TypePHP 0.10.1 和 PHPX 2.9.8。RC20 的九项原生构建失败，RC21 的 macOS 三项候选验收失败，具体原因保存在[发布回执](releases.md)。
 
 | 平台 | 当前提交的实际结果 | 当前边界 |
 | --- | --- | --- |
 | macOS ARM64 | RC22 提交 `ca14556` 的 SQLite、MySQL、PostgreSQL 单程序均通过本地无源码部署、真实数据库、旧库保全和 launchd 验收。PostgreSQL 另通过同步主备、TLS MQTT、跨客户转配和 Demo 存储只读验收 | GitHub 构建的下载附件按各自的程序摘要另行验收 |
-| Linux x64 / ARM64 | 已修正上游 Swoole 线程适配 | 两个平台各三个 profile 按 RC23 工作流分别验收 |
+| Linux x64 / ARM64 | 已修正上游 Swoole 线程适配 | 两个平台各三个 profile 按 RC24 工作流分别验收 |
 | Windows x64 | 本机没有 Windows runner、PowerShell、PE SDK 和 Windows 数据库 | Windows SDK、PE 构建及三库应用链路未验证 |
 
-当前发布平台/profile 矩阵仍按本页和对应 Actions 回执核对；RC23 尚未创建 GitHub Release，公开附件以最终回执为准。Windows 诊断失败不改变 Linux/macOS 候选范围；历史发布版的四平台记录继续保留在下方，不能作为当前提交的通过证据。
+当前发布平台/profile 矩阵仍按本页和对应 Actions 回执核对；RC24 尚未创建 GitHub Release，公开附件以最终回执为准。Windows 诊断失败不改变 Linux/macOS 候选范围；历史发布版的四平台记录继续保留在下方，不能作为当前提交的通过证据。
 
 ## 历史发布状态
 
-历史已公开版本为 [v1.0.0-rc.14](https://github.com/zoujingli/typeapp/releases/tag/v1.0.0-rc.14)；当前 RC23 尚未公开为预发布 Release；Linux x64、Linux ARM64 与 macOS ARM64 程序均以最终发布回执为准。同一源码已完成四平台完整验收，四个平台各提供 `sqlite`、`mysql`、`pgsql` 程序；12 个最终程序均完成对应数据库的隔离部署和公开下载摘要核验。跨仓分发、公开消费与 Release 流程见[版本发布](releases.md)。
+历史已公开版本为 [v1.0.0-rc.14](https://github.com/zoujingli/typeapp/releases/tag/v1.0.0-rc.14)；当前 RC24 尚未公开为预发布 Release；Linux x64、Linux ARM64 与 macOS ARM64 程序均以最终发布回执为准。同一源码已完成四平台完整验收，四个平台各提供 `sqlite`、`mysql`、`pgsql` 程序；12 个最终程序均完成对应数据库的隔离部署和公开下载摘要核验。跨仓分发、公开消费与 Release 流程见[版本发布](releases.md)。
 
 以下记录 2026-11-07 历史工作流实际使用的源码身份：
 

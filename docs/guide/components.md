@@ -39,9 +39,9 @@ flowchart LR
 
 组件源码统一在 [TypeApp 主仓](https://github.com/zoujingli/typeapp)的 `plugin/type-*` 维护，再分发到各自的 `zoujingli/type-xxxx` 仓库。第一方内容采用 Apache-2.0，各仓库携带 LICENSE 与 NOTICE；[type-project](https://github.com/zoujingli/type-project) 提供独立应用模板。
 
-15 个组件与应用模板均通过 [Packagist](https://packagist.org/packages/zoujingli/) 提供公共索引。Composer 默认使用该索引，应用只声明自己需要的组件，传递依赖自动解析；无需 SSH 密钥或逐个配置 Git 仓库。当前候选批次为 `1.0.0-rc.23`。组件与模板分发及公开安装结果以[版本发布](releases.md)为准。
+15 个组件与应用模板均通过 [Packagist](https://packagist.org/packages/zoujingli/) 提供公共索引。Composer 默认使用该索引，应用只声明自己需要的组件，传递依赖自动解析；无需 SSH 密钥或逐个配置 Git 仓库。当前候选批次为 `1.0.0-rc.24`。组件与模板分发及公开安装结果以[版本发布](releases.md)为准。
 
-RC23 的组件和模板批次需要在公开 Release 前完成安装、全量 AOT 与三库原生消费核验。维护者通过主仓固定提交分发，子仓 push webhook 通知 Packagist 更新；消费者从默认索引安装并核对本批拆分提交。历史 RC14 的公开消费证据保留，开发分支更新不自动替换已有应用的依赖。
+RC24 的组件和模板批次需要在公开 Release 前完成安装、全量 AOT 与三库原生消费核验。维护者通过主仓固定提交分发，子仓 push webhook 通知 Packagist 更新；消费者从默认索引安装并核对本批拆分提交。历史 RC14 的公开消费证据保留，开发分支更新不自动替换已有应用的依赖。
 
 ```mermaid
 flowchart TB
@@ -51,12 +51,12 @@ flowchart TB
   Build --> Package[目标平台运行包]
 ```
 
-以下安装示例对应 RC23；确认[版本发布](releases.md)已公开该批次后执行。RC 不代表稳定版本，须核对 Packagist 实际索引、批次和平台范围：
+以下安装示例对应 RC24；确认[版本发布](releases.md)已公开该批次后执行。RC 不代表稳定版本，须核对 Packagist 实际索引、批次和平台范围：
 
 ```bash
 composer config minimum-stability RC
 composer config prefer-stable true
-composer require zoujingli/type-orm-sqlite:1.0.0-rc.23
+composer require zoujingli/type-orm-sqlite:1.0.0-rc.24
 ```
 
 提交应用的 `composer.lock`，让构建固定到实际安装的版本和提交。版本 tag 不会移动各子仓的 `main`；`dev-main` 表示各子仓最近一次分支同步，不能当作本批次版本的别名。
@@ -69,14 +69,14 @@ composer require zoujingli/type-orm-sqlite:1.0.0-rc.23
 | `type-core`、`type-orm`、`type-validate`、`type-log`、`type-redis`、`type-build`、`type-testing` | `type-runtime` |
 | 三种 `type-orm-*` 驱动 | `type-orm`、`type-runtime` |
 | `type-cache`、`type-queue`、`type-scheduler` | `type-redis`、`type-runtime` |
-| `type-mqtt` | RC23 候选依赖 `type-core`、`type-orm`、`type-runtime`；PostgreSQL 持久后端另需 `type-orm-pgsql` |
+| `type-mqtt` | RC24 候选依赖 `type-core`、`type-orm`、`type-runtime`；PostgreSQL 持久后端另需 `type-orm-pgsql` |
 
-具体公开依赖、扩展和版本要求以所用包的 `composer.json` 与 RC23 发布回执为准。
+具体公开依赖、扩展和版本要求以所用包的 `composer.json` 与 RC24 发布回执为准。
 
 构建与测试工具通常安装为开发依赖：
 
 ```bash
-composer require --dev zoujingli/type-build:1.0.0-rc.23 zoujingli/type-testing:1.0.0-rc.23
+composer require --dev zoujingli/type-build:1.0.0-rc.24 zoujingli/type-testing:1.0.0-rc.24
 ```
 
 需要跟进开发分支时，按下文[版本与接口依据](#版本与接口依据)明确选择开发依赖闭包；不要只改顶层包版本就假定其依赖都已升级。
@@ -157,11 +157,11 @@ main();
 
 ## 版本与接口依据
 
-先选版本，再按对应接口开发。默认站点展示发布通道，`/next/` 展示当前开发文档；主仓 Markdown 和 `main` 分支 README 随源码演进，不能当作已发布 RC23 的接口说明。已安装版本以 `vendor/zoujingli/type-*/README.md` 和 `composer.lock` 为准。
+先选版本，再按对应接口开发。默认站点展示发布通道，`/next/` 展示当前开发文档；主仓 Markdown 和 `main` 分支 README 随源码演进，不能当作已发布 RC24 的接口说明。已安装版本以 `vendor/zoujingli/type-*/README.md` 和 `composer.lock` 为准。
 
 | 使用目的 | 依赖选择 | 对应说明 |
 | --- | --- | --- |
-| 使用 RC23 | 模板与第一方组件固定 `1.0.0-rc.23`，公开状态见版本说明 | 本批教程、各包不可变 tag 中的 README |
+| 使用 RC24 | 模板与第一方组件固定 `1.0.0-rc.24`，公开状态见版本说明 | 本批教程、各包不可变 tag 中的 README |
 | 复现 RC14 | 模板与第一方组件固定 `1.0.0-rc.14` | RC14 tag 中的文档与包 README |
 | 使用当前开发能力 | 同批分发的 `dev-main` / `1.0.x-dev` 组件及开发工具 | `/next/`、所用源码提交的 README |
 | 验证尚未分发的修改 | 主仓锁定依赖，或受控的本地独立消费者 | 该次源码与实际验证结果，不代表公开版本可用 |
@@ -176,7 +176,7 @@ composer require --dev zoujingli/type-build:dev-main --with-all-dependencies
 composer show --locked 'zoujingli/type-*'
 ```
 
-`dev-main` 的分支别名是 `1.0.x-dev`。`prefer-stable` 不会把所有传递依赖自动选成开发版，已有 RC 精确约束也不会被 `--with-all-dependencies` 解除；组合其他组件时，按上方依赖表核对完整第一方闭包。包可以声明更高的最低版本，例如当前 PDO 驱动要求带前置 hook 检查的 runtime；这个约束不是 RC23 已发布的声明。
+`dev-main` 的分支别名是 `1.0.x-dev`。`prefer-stable` 不会把所有传递依赖自动选成开发版，已有 RC 精确约束也不会被 `--with-all-dependencies` 解除；组合其他组件时，按上方依赖表核对完整第一方闭包。包可以声明更高的最低版本，例如当前 PDO 驱动要求带前置 hook 检查的 runtime；这个约束不是 RC24 已发布的声明。
 
 核对 lock 中的版本与 source reference，再提交锁文件。主仓提交只有完成子仓同步和 Packagist 索引才可由公开 Composer 安装；`dev-main` 也不保证就是主仓最新 SHA。升级后重新生成声明、执行对应业务回归和目标平台 AOT；不要用忽略平台要求或删除锁文件解决接口不匹配。
 
