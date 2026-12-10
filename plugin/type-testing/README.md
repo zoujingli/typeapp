@@ -25,7 +25,7 @@ flowchart LR
 ```sh
 composer config minimum-stability RC
 composer config prefer-stable true
-composer require --dev zoujingli/type-testing:1.0.0-rc.22
+composer require --dev zoujingli/type-testing:1.0.0-rc.23
 ```
 
 本页接口对应 RC20，使用同批组件并提交 `composer.lock` 固定实际版本及来源；构建、测试工具放在 `require-dev`。RC 仍为预发布版，验收范围见[版本说明](https://iots.top/#/guide/releases)。RC14 应用继续使用 [RC14 包文档](https://github.com/zoujingli/type-testing/blob/v1.0.0-rc.14/README.md)，不要混用新版接口。安装和升级核对统一见[版本与接口依据](https://iots.top/#/guide/components?id=版本与接口依据)。

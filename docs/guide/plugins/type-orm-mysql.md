@@ -13,7 +13,7 @@
 ```bash
 composer config minimum-stability RC
 composer config prefer-stable true
-composer require zoujingli/type-orm-mysql:1.0.0-rc.22
+composer require zoujingli/type-orm-mysql:1.0.0-rc.23
 ```
 
 这组命令对应 RC20；请先在[版本说明](../releases.md)确认公开状态，再安装同批组件并提交 `composer.lock`。当前接口以本页和所用 tag 的包 README 为准；RC14 应用继续使用原版本文档，不能混用新接口。
@@ -107,7 +107,7 @@ echo json_encode($baseline, JSON_THROW_ON_ERROR) . "\n";
 | `DB_USERNAME` | type_example | 应用账号 |
 | `DB_PASSWORD` | 空字符串 | 启动时注入的密码 |
 
-`MysqlDriver` 还接受 `generation=1`、`role='writer'`、`caFile=null`；RC22 候选在末尾新增 `timeZone='+00:00'`。generation 必须为正整数；role 为 writer 或 reader，reader 初始化会话只读策略。凭据轮换由 `DatabaseManager::rotate()` 搭配新驱动身份完成。
+`MysqlDriver` 还接受 `generation=1`、`role='writer'`、`caFile=null`；RC23 候选在末尾新增 `timeZone='+00:00'`。generation 必须为正整数；role 为 writer 或 reader，reader 初始化会话只读策略。凭据轮换由 `DatabaseManager::rotate()` 搭配新驱动身份完成。
 
 驱动设置 utf8mb4、所选时区（默认 UTC）、严格 SQL 模式、异常模式和原生预处理，连接选项的超时为 5 秒。该超时不等于所有 SQL 或任意内核 I/O 的端到端硬截止。
 

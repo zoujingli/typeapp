@@ -8,9 +8,9 @@ ORM 使用 PDO 访问数据库协议，Swoole 提供协程上下文、等待、C
 
 ## 常用能力边界
 
-当前 RC22 候选已具备从模型声明、数据读写到事务与资源收尾的主路径；表格只列当前明确支持和有意保留的边界。下表区分模型能力与底层表查询；已有 SQL 接口不代表它自动执行模型字段、租户、软删除、版本或事件规则。
+当前 RC23 候选已具备从模型声明、数据读写到事务与资源收尾的主路径；表格只列当前明确支持和有意保留的边界。下表区分模型能力与底层表查询；已有 SQL 接口不代表它自动执行模型字段、租户、软删除、版本或事件规则。
 
-本页的 `ModelQuery::sum/avg/min/max`、`insertMany`、受管时间字段、`firstOrCreate`、`upsert/upsertAnyUnique` 和所选 PDO hook 前置检查均已纳入 RC22 候选代码。开发应用须使用同一批组件并重新构建，版本安装按[发布说明](releases.md)核对。
+本页的 `ModelQuery::sum/avg/min/max`、`insertMany`、受管时间字段、`firstOrCreate`、`upsert/upsertAnyUnique` 和所选 PDO hook 前置检查均已纳入 RC23 候选代码。开发应用须使用同一批组件并重新构建，版本安装按[发布说明](releases.md)核对。
 
 | 需求 | 当前能力 | 使用边界 |
 | --- | --- | --- |
