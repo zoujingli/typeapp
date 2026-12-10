@@ -206,6 +206,8 @@ final class TemplateDistributionTest extends TestCase
             $composer[in_array($name, ['type-build', 'type-testing'], true) ? 'require-dev' : 'require'][$package['composer-name']] = $tag && !$unprepared ? '1.0.0' : '1.0.x-dev';
         }
         $template = $directory . '/templates/type-project';
+        self::assertTrue(mkdir($template . '/database/migrations', 0700, true));
+        self::assertTrue(copy($root . '/templates/type-project/database/migrations/001_users.php', $template . '/database/migrations/001_users.php'));
         foreach (['LICENSE', 'NOTICE', 'README.md'] as $file) {
             self::assertTrue(copy($root . '/templates/type-project/' . $file, $template . '/' . $file));
         }

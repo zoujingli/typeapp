@@ -66,12 +66,7 @@ try {
             throw new RuntimeException('模板未在 tag 前固定完整组件批次，拒绝发布不可变标签');
         }
     }
-    $files = explode("\n", Process::output(['git', 'ls-tree', '-r', '--name-only', $source . ':templates/type-project'], $root));
-    foreach ($files as $file) {
-        if (!preg_match('~^(?:\.gitignore|\.env\.example|README\.md|LICENSE|NOTICE|composer\.json|(?:configure|prepare|dev)\.php|(?:models|routes|type-app|toolchain\.lock)\.json|(?:app|config|scaffold|tests)/[A-Za-z0-9_./-]+|var/\.gitkeep)$~D', $file)) {
-            throw new RuntimeException('模板出现未允许分发的文件：' . $file);
-        }
-    }
+    Plan::verifyTemplateFiles($root, $source);
     $actual = json_decode(Process::output(['gh', 'api', 'repos/' . $mapping['repository']], $root), true, 512, JSON_THROW_ON_ERROR);
     if (($actual['full_name'] ?? '') !== $mapping['repository'] || ($actual['private'] ?? null) !== false
         || ($actual['visibility'] ?? '') !== 'public' || ($actual['archived'] ?? true) !== false) {

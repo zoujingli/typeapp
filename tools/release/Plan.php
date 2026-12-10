@@ -28,6 +28,7 @@ final class Plan
             throw new \RuntimeException('版本没有解析为完整提交');
         }
         Process::output(['git', 'merge-base', '--is-ancestor', $source, 'origin/main'], $root);
+        self::verifyTemplateFiles($root, $source);
         $mapping = json_decode(Process::output(['git', 'show', $source . ':.github/distribution.json'], $root), true, 64, JSON_THROW_ON_ERROR);
         $batch = Batch::plan($root, $source, 'tag', $version, $mapping);
         if (count($batch['items']) !== 15) {
@@ -66,6 +67,20 @@ final class Plan
             throw new \RuntimeException('模板未在 tag 前固定完整组件批次；请先在 main 执行 release.php prepare 并提交，不能改写已有 tag');
         }
         return ['protocol' => 1, 'version' => $version, 'source' => $source, 'prerelease' => str_contains($version, '-rc.'), 'items' => $items];
+    }
+
+    /** 在解析发布计划和实际分发前核验同一提交的模板文件。 */
+    public static function verifyTemplateFiles(string $root, string $source): void
+    {
+        $tree = Process::output(['git', 'ls-tree', '-r', $source . ':templates/type-project'], $root);
+        foreach (explode("\n", $tree) as $entry) {
+            [$metadata, $file] = explode("\t", $entry, 2);
+            $regular = str_starts_with($metadata, '100644 blob ') || str_starts_with($metadata, '100755 blob ');
+            $allowed = preg_match('~^(?:\.gitignore|\.env\.example|README\.md|LICENSE|NOTICE|composer\.json|(?:configure|prepare|dev)\.php|(?:models|routes|type-app|toolchain\.lock)\.json|(?:app|config|scaffold|tests)/[A-Za-z0-9_./-]+|var/\.gitkeep|database/migrations/[0-9]{3}_[a-z][a-z0-9_]{0,60}\.php)$~D', $file);
+            if (!$regular || !$allowed) {
+                throw new \RuntimeException('模板出现未允许分发的文件：' . $file);
+            }
+        }
     }
 
     /**
