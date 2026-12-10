@@ -13,6 +13,7 @@ use Type\Core\Http\HttpError;
 use Type\Core\Http\Message\Factory;
 use Type\Core\Http\RequestBody;
 use Type\Validate\Field;
+use Type\Validate\Helper\ValidateHelper;
 use Type\Validate\Input;
 use Type\Validate\ValidationException;
 
@@ -143,12 +144,12 @@ final class UserController
             throw new HttpError(415, 'json_required');
         }
 
-        return \_vali([
+        return ValidateHelper::data([
             'name' => Field::text()->required()->trim()->length(2, 100),
             'age' => Field::integer()->required()->range(0, 150),
             'email' => Field::text()->nullable()->email()->length(1, 255),
             'version' => Field::integer()->range(1, PHP_INT_MAX),
-        ], Input::json(RequestBody::read($request->getBody(), 16384), 16384, 8), 'default', $patch);
+        ], Input::json(RequestBody::read($request->getBody(), 16384), 16384, 8), 'default', $patch)->toArray();
     }
 
     /** @param array<string, mixed> $body 已明确选择对外字段的业务结果。 */
